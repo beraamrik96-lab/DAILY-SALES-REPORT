@@ -1,0 +1,1247 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Sales — DO Import</title><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><style>body{font:15px system-ui;background:#f1f5f9;color:#172554;margin:20px}main{max-width:1400px;margin:auto}section{background:white;padding:20px;border-radius:12px;margin:16px 0}h1{font-size:24px}.dashgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.metric{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px}.metric strong{display:block;font-size:22px;margin-top:6px;color:#1d4ed8}.dashrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.barline{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;margin:9px 0;font-size:13px}.bartrack{height:10px;background:#e2e8f0;border-radius:10px;overflow:hidden}.barfill{height:100%;background:#2563eb;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}label{display:block;font-size:13px}input,select,button{padding:10px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box}label input,label select{width:100%;display:block;margin-top:5px}button{background:#1d4ed8;color:white;cursor:pointer;margin:8px 5px 8px 0}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}pre{white-space:pre-wrap;max-height:200px;overflow:auto}#status{white-space:pre-wrap}small{color:#475569}@media print{.controls,form{display:none}}#incentivePanel .calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+#incentivePanel label{display:block;font-size:13px}
+#incentivePanel input{width:100%;display:block;margin-top:5px}
+#incentivePanel .calc-result{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px}
+#incentivePanel .calc-result strong{display:block;font-size:22px;margin-top:6px;color:#1d4ed8}
+
+
+#bajajIntro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 50%,#123e75 0%,#061a35 68%,#020914 100%);opacity:1;visibility:visible;transition:opacity .7s ease,visibility .7s ease}
+#bajajIntro:before{content:"";position:absolute;width:min(82vw,620px);aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.15);box-shadow:0 0 70px rgba(44,154,255,.2),inset 0 0 60px rgba(44,154,255,.1);animation:logoHalo 2.8s ease-out both}
+#bajajIntro .intro-card{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;padding:24px;animation:logoReveal 1.15s cubic-bezier(.18,.82,.25,1) both}
+#bajajIntro .official-bajaj-logo{display:block;width:min(82vw,520px);height:auto;filter:drop-shadow(0 14px 32px rgba(0,0,0,.32));animation:logoFloat 2.4s ease-in-out .45s both}
+#bajajIntro.leaving{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes logoReveal{0%{opacity:0;transform:scale(.72) translateY(16px);filter:blur(8px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1)}}
+@keyframes logoHalo{0%{opacity:0;transform:scale(.65)}35%{opacity:.9}100%{opacity:.35;transform:scale(1.12)}}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){#bajajIntro:before,#bajajIntro .intro-card,#bajajIntro .official-bajaj-logo{animation:none!important}}
+
+/* Seasonal background theme: decorative only; app panels and controls remain unchanged. */
+body.intro-active #seasonDecor{display:none!important}
+body{
+  transition:background 1s ease;
+  background:linear-gradient(135deg,#f1f5f9 0%,#eaf1f8 55%,#f8fafc 100%);
+}
+body[data-season="spring"]{
+  background:linear-gradient(135deg,#f0fdf4 0%,#fdf2f8 48%,#eff6ff 100%);
+}
+body[data-season="summer"]{
+  background:linear-gradient(135deg,#fff7ed 0%,#fefce8 52%,#eff6ff 100%);
+}
+body[data-season="monsoon"]{
+  background:linear-gradient(135deg,#e0f2fe 0%,#e2e8f0 52%,#eef2ff 100%);
+}
+body[data-season="autumn"]{
+  background:linear-gradient(135deg,#fff7ed 0%,#ffedd5 48%,#fef3c7 100%);
+}
+body[data-season="winter"]{
+  background:linear-gradient(135deg,#eff6ff 0%,#f1f5f9 52%,#e0e7ff 100%);
+}
+#seasonDecor{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  opacity:.18;transition:opacity .8s ease;
+}
+#seasonDecor:before,#seasonDecor:after{
+  position:absolute;white-space:pre;line-height:1.8;
+  font-size:clamp(22px,3vw,42px);letter-spacing:18px;
+  text-shadow:0 2px 12px rgba(15,23,42,.08);
+}
+#seasonDecor:before{top:3%;left:2%;content:var(--season-top,"");}
+#seasonDecor:after{right:2%;bottom:3%;content:var(--season-bottom,"");}
+body[data-season="spring"]{--season-top:"🌸  🌿  🌼  🌱";--season-bottom:"🌷  🍃  🌺  🌿";}
+body[data-season="summer"]{--season-top:"☀️  🌻  🍋  🌿";--season-bottom:"🌴  🍉  ☀️  🌼";}
+body[data-season="monsoon"]{--season-top:"☁️  🌧️  💧  🌿";--season-bottom:"🌦️  💧  ☔  🌱";}
+body[data-season="autumn"]{--season-top:"🍂  🍁  🌾  🍃";--season-bottom:"🍁  🍂  🌻  🍃";}
+body[data-season="winter"]{--season-top:"❄️  ✨  🌲  ❄️";--season-bottom:"❄️  🌨️  ✨  🌲";}
+main{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){body,#seasonDecor{transition:none}}
+
+
+
+
+
+/* Security Gate & Access Log Styles */
+body.locked-state main, body.locked-state #seasonDecor {
+  filter: blur(14px);
+  pointer-events: none;
+  user-select: none;
+}
+#securityGate {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+#securityGate.hidden {
+  display: none !important;
+}
+.gate-card {
+  background: #ffffff;
+  color: #0f172a;
+  width: 100%;
+  max-width: 460px;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  border: 1px solid #e2e8f0;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.gate-card h2 {
+  margin: 0 0 6px;
+  font-size: 21px;
+  color: #1e3a8a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gate-sub {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.45;
+}
+.gate-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 8px;
+}
+.gate-tab {
+  flex: 1;
+  background: transparent;
+  color: #475569;
+  border: none;
+  padding: 8px 10px;
+  margin: 0;
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.gate-tab.active {
+  background: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+.gate-field {
+  margin-bottom: 14px;
+}
+.gate-field label {
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 4px;
+}
+.gate-field input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.gate-btn {
+  width: 100%;
+  padding: 11px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  margin: 4px 0 8px;
+}
+.gate-btn-secondary {
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+}
+.gate-msg {
+  font-size: 13px;
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  display: none;
+  line-height: 1.4;
+}
+.gate-msg.err {
+  display: block;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+.gate-msg.ok {
+  display: block;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+.gate-msg.info {
+  display: block;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+.otp-input {
+  letter-spacing: 6px;
+  font-size: 20px !important;
+  font-weight: 700;
+  text-align: center;
+}
+.top-security-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #1e3a8a;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.top-security-bar strong {
+  color: #93c5fd;
+}
+.top-security-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.top-security-actions button {
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.12);
+}
+.top-security-actions button:hover {
+  background: rgba(255,255,255,0.22);
+}
+#accessLogModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  background: rgba(15, 23, 42, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+#accessLogModal.open {
+  display: flex;
+}
+.log-modal-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 22px;
+  width: 100%;
+  max-width: 680px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+.log-table-wrap {
+  overflow-y: auto;
+  margin-top: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+.log-table-wrap table {
+  width: 100%;
+  font-size: 13px;
+}
+.log-table-wrap th {
+  background: #f8fafc;
+  position: sticky;
+  top: 0;
+}
+
+td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}.colFilterRow .colFilter{width:100%;min-width:110px;margin:0;padding:6px;font-weight:400}@media print{.colFilterRow{display:none}}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#172554"><link rel="apple-touch-icon" href="icon-192.png"><style>@media(max-width:640px){body{margin:8px}section{padding:14px;margin:10px 0}input,select,button{min-height:44px;font-size:16px}.dashgrid{grid-template-columns:1fr 1fr}}</style></head><body class="intro-active locked-state">
+<div id="seasonDecor" aria-hidden="true"></div>
+<div id="bajajIntro" aria-hidden="false" aria-label="Bajaj Finance logo intro">
+  <div class="intro-card">
+    <img class="official-bajaj-logo" src="https://www.bajajfinserv.in/finserv-digital-annual-report-fy26/assets/images/bajaj-finance.png" alt="Bajaj Finance official logo">
+  </div>
+</div>
+
+<div id="securityGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <h2 id="gateTitle">🔒 Protected Sales Report</h2>
+    <p class="gate-sub" id="gateSubtitle">Verify your identity via Email OTP or Master Password to unlock the report.</p>
+
+    <!-- First-Time Setup View -->
+    <div id="gateSetupView" style="display:none">
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;padding:10px 12px;border-radius:8px;font-size:12.5px;color:#1e3a8a;margin-bottom:14px">
+        <strong>First-Time Security Setup:</strong> Set your authorized Email and Master Password. Every unlock is logged with date, time, method, and open count.
+      </div>
+      <div class="gate-field">
+        <label>Authorized Email Address
+          <input type="email" id="setupEmail" placeholder="you@example.com" required>
+        </label>
+      </div>
+      <div class="gate-field">
+        <label>Create Master Password (min 4 characters)
+          <input type="password" id="setupPass" placeholder="Enter a strong password" required>
+        </label>
+      </div>
+      <div class="gate-field">
+        <label>Confirm Master Password
+          <input type="password" id="setupPassConfirm" placeholder="Re-enter password" required>
+        </label>
+      </div>
+      <details style="margin-bottom:14px;font-size:12.5px;color:#475569;background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid #e2e8f0">
+        <summary style="cursor:pointer;font-weight:600;color:#1e293b">Optional: Real Email Delivery (EmailJS Config)</summary>
+        <p style="margin:6px 0">To send 6-digit OTPs directly to your real inbox from this HTML file, paste your free <a href="https://www.emailjs.com/" target="_blank" rel="noopener">EmailJS</a> keys below. If left blank, a secure on-screen/Firebase verification fallback is used.</p>
+        <div class="gate-field" style="margin-top:8px"><label>EmailJS Public Key<input type="text" id="ejsPublicKey" placeholder="e.g. user_xxxxxxxxx"></label></div>
+        <div class="gate-field"><label>EmailJS Service ID<input type="text" id="ejsServiceId" placeholder="e.g. service_xxxxxxx"></label></div>
+        <div class="gate-field" style="margin-bottom:0"><label>EmailJS Template ID (uses {{to_email}}, {{otp_code}})<input type="text" id="ejsTemplateId" placeholder="e.g. template_xxxxxxx"></label></div>
+      </details>
+      <button type="button" class="gate-btn" id="btnCompleteSetup">Save Security & Unlock Report</button>
+    </div>
+
+    <!-- Unlock View -->
+    <div id="gateUnlockView" style="display:none">
+      <div class="gate-tabs">
+        <button type="button" class="gate-tab active" id="tabPassBtn">🔑 Password Unlock</button>
+        <button type="button" class="gate-tab" id="tabOtpBtn">📧 Email OTP Unlock</button>
+      </div>
+
+      <!-- Tab 1: Password -->
+      <div id="panelPass">
+        <div class="gate-field">
+          <label>Authorized Email
+            <input type="email" id="loginEmailDisplay" readonly style="background:#f8fafc;color:#475569">
+          </label>
+        </div>
+        <div class="gate-field">
+          <label>Master Password
+            <input type="password" id="loginPassInput" placeholder="Enter your password">
+          </label>
+        </div>
+        <button type="button" class="gate-btn" id="btnUnlockPass">Unlock with Password</button>
+      </div>
+
+      <!-- Tab 2: Email OTP -->
+      <div id="panelOtp" style="display:none">
+        <div class="gate-field">
+          <label>Send 6-Digit OTP to Email
+            <input type="email" id="otpEmailInput" readonly style="background:#f8fafc;color:#475569">
+          </label>
+        </div>
+        <button type="button" class="gate-btn gate-btn-secondary" id="btnSendOtp">Send 6-Digit OTP Code</button>
+        <div id="otpVerifyBox" style="display:none;margin-top:12px">
+          <div class="gate-field">
+            <label>Enter 6-Digit OTP (valid for 5 minutes)
+              <input type="text" id="otpCodeInput" class="otp-input" maxlength="6" inputmode="numeric" placeholder="••••••">
+            </label>
+          </div>
+          <button type="button" class="gate-btn" id="btnVerifyOtp">Verify OTP & Unlock</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#64748b">
+        <span id="gateOpenCounterBadge">Total Opens: 0</span>
+        <div style="display:flex;gap:12px;align-items:center">
+          <a href="#" id="linkForgotPass" style="color:#1d4ed8;text-decoration:none;font-weight:600">Unlock via OTP</a>
+          <a href="#" id="linkResetLogin" style="color:#b91c1c;text-decoration:none;font-weight:600">Reset Login</a>
+        </div>
+      </div>
+    </div>
+
+    
+    <!-- Reset Login View -->
+    <div id="gateResetView" style="display:none">
+      <div style="background:#fef2f2;border:1px solid #fecaca;padding:10px 12px;border-radius:8px;font-size:12.5px;color:#991b1b;margin-bottom:14px">
+        <strong>Reset Login Credentials:</strong> Set a new Email & Master Password. Your saved sales records will remain completely safe.
+      </div>
+      <div class="gate-field">
+        <label>Current Authorized Email
+          <input type="email" id="resetCurrentEmail" readonly style="background:#f8fafc;color:#475569">
+        </label>
+      </div>
+      <button type="button" class="gate-btn gate-btn-secondary" id="btnSendResetOtp">1. Send Verification OTP to Reset</button>
+      <div id="resetOtpFields" style="display:none;margin-top:10px">
+        <div class="gate-field">
+          <label>Enter 6-Digit Verification OTP
+            <input type="text" id="resetOtpInput" class="otp-input" maxlength="6" inputmode="numeric" placeholder="••••••">
+          </label>
+        </div>
+        <div class="gate-field">
+          <label>New Authorized Email Address
+            <input type="email" id="resetNewEmail" placeholder="new@example.com">
+          </label>
+        </div>
+        <div class="gate-field">
+          <label>New Master Password (min 4 characters)
+            <input type="password" id="resetNewPass" placeholder="Enter new password">
+          </label>
+        </div>
+        <div class="gate-field">
+          <label>Confirm New Password
+            <input type="password" id="resetNewPassConfirm" placeholder="Re-enter new password">
+          </label>
+        </div>
+        <button type="button" class="gate-btn" id="btnConfirmResetLogin">Verify OTP & Save New Login</button>
+      </div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <button type="button" id="btnBackToUnlock" style="background:#64748b;margin:0;padding:7px 12px;font-size:12.5px">← Back to Login</button>
+        <button type="button" id="btnHardResetLogin" style="background:#b91c1c;margin:0;padding:7px 12px;font-size:12.5px">Clear Login & Re-Setup</button>
+      </div>
+    </div>
+
+    <div id="gateFeedback" class="gate-msg"></div>
+  </div>
+</div>
+
+<!-- Access History & Open Count Modal -->
+<div id="accessLogModal" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
+  <div class="log-modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h2 id="logModalTitle" style="margin:0;font-size:19px;color:#1e3a8a">📊 Report Open Counter & Access Log</h2>
+      <button type="button" id="closeLogModal" style="background:#64748b;margin:0;padding:6px 12px">Close</button>
+    </div>
+    <p id="logSummaryText" style="margin:8px 0 0;font-size:13.5px;color:#334155"></p>
+    <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">
+      <button type="button" id="btnChangeSecSettings" style="margin:0;font-size:12.5px;background:#0f766e">Change Password / Email / EmailJS</button>
+      <button type="button" id="btnExportLogs" style="margin:0;font-size:12.5px;background:#334155">Export Open Log (CSV)</button>
+      <button type="button" id="btnClearLogs" style="margin:0;font-size:12.5px;background:#b91c1c">Reset Open Counter</button>
+    </div>
+    <div class="log-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Open #</th>
+            <th>Date & Time</th>
+            <th>Unlock Method</th>
+            <th>Email</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="accessLogBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<main>
+<div class="top-security-bar" id="topSecurityBar">
+  <div>
+    🔒 Protected Mode (<span id="barUserEmail">—</span>) &nbsp;|&nbsp;
+    <strong>Opened <span id="barOpenCount">0</span> times</strong>
+    <span id="barLastOpen" style="opacity:0.85;margin-left:6px"></span>
+  </div>
+  <div class="top-security-actions">
+    <button type="button" id="btnViewOpenLog">📜 Open History (<span id="btnLogCount">0</span>)</button>
+    <button type="button" id="btnResetLoginTop" style="background:rgba(220,38,38,0.28);border-color:rgba(252,165,165,0.45)">🔄 Reset Login</button>
+    <button type="button" id="btnLockNow">🔒 Lock Report Now</button>
+  </div>
+</div>
+<h1>Daily Sales Report</h1><section id="cloudAccount"><h2>Google Login & Cloud Sync</h2><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" id="googleLogin">Sign in with Google</button><button type="button" id="googleLogout" style="display:none">Sign out</button><button type="button" id="cloudSyncNow" style="display:none">Sync Now</button><button type="button" id="driveBackup" style="display:none">Backup to Google Drive</button><button type="button" id="driveRestore" style="display:none">Restore from Google Drive</button><strong id="cloudUser">Not signed in</strong></div><p id="cloudStatus">Cloud sync needs your own Firebase project configuration before it can connect. Until then, this software continues to save data in this browser.</p><details><summary>Setup required (one time)</summary><ol><li>Create a Firebase project at <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase Console</a>.</li><li>Add a Web App and copy its Firebase configuration.</li><li>Enable Authentication → Google sign-in, and create a Cloud Firestore database.</li><li>In the code near the end of this file, replace the values in <code>firebaseConfig</code> with your project configuration.</li><li>Host this file on HTTPS (or localhost) for Google sign-in to work. Add that website domain under Firebase Authentication → Settings → Authorized domains.</li><li>For Google Drive backup/restore, enable the Google Drive API in Google Cloud Console for this same project. The app requests the limited <code>drive.file</code> permission and stores a backup in its private app-data area.</li></ol><p><b>Security:</b> Use the Firestore rules provided in the setup notes below; never make the database public. Google sign-in does not require or store your Gmail password.</p><p><b>Firestore Rules:</b> In Firestore → Rules, use rules that allow an authenticated user to read/write only their own <code>/users/{userId}/sales/{saleId}</code> documents, for example:<br><code>rules_version = '2'; service cloud.firestore { match /databases/{database}/documents { match /users/{userId}/sales/{saleId} { allow read, write: if request.auth != null &amp;&amp; request.auth.uid == userId; } } }</code></p></details></section><section id="incentiveSection"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Incentive Calculator</h2><button type="button" id="toggleIncentive" aria-expanded="true">Hide Calculator</button></div><div id="incentivePanel" style="margin-top:16px"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px"><button type="button" id="icFetchDash">Fetch from Dashboard</button><label style="display:inline-flex;gap:6px;align-items:center;width:auto"><input type="checkbox" id="icAutoDash" checked style="width:auto;margin:0"> Auto update from Dashboard</label></div><p id="icDashSource" style="font-size:13px;margin:0 0 8px;color:#1e40af"></p><p><small>Total File, ETB, NTB, CPP and LI counts/amounts are fetched from the Dashboard (using its Month/Year filter). ETB Sum, NTB Sum and CPP Deduct show the calculated values. Basic Salary is kept as you enter it. Editing a fetched field turns auto update off so your change is kept.</small></p><div class="calc-grid">
+<label>TOTAL FILE<input id="icFiles" type="number" min="0" step="1" value="151"></label>
+<label>TOTAL ETB<input id="icEtb" type="number" min="0" step="1" value="100"></label>
+<label>TOTAL NTB<input id="icNtb" type="number" min="0" step="1" value="51"></label>
+<label>TOTAL CPP COUNT<input id="icCppCount" type="number" min="0" step="1" value="41"></label>
+<label>CPP AMOUNT<input id="icCppAmount" type="number" min="0" step="0.01" value="217205"></label>
+<label>TOTAL LI COUNT<input id="icLiCount" type="number" min="0" step="1" value="0"></label>
+<label>LI AMOUNT<input id="icLiAmount" type="number" min="0" step="0.01" value="0"></label>
+<label>ETB SUM<input id="icEtbSum" type="number" min="0" step="0.01" value="7000"></label>
+<label>NTB SUM<input id="icNtbSum" type="number" min="0" step="0.01" value="5610"></label>
+<label>CPP DEDUCT (auto)<input id="icCppDeduct" type="number" min="0" step="0.01" value="4417.7" readonly style="background:#f1f5f9"></label>
+<label>LI SUM<input id="icLiSum" type="number" min="0" step="0.01" value="0"></label>
+<label>BASIC SALARY<input id="icBasicSalary" type="number" min="0" step="0.01" value="17500"></label>
+</div><div class="dashgrid" style="margin-top:14px">
+<div class="calc-result"><span>CPP PERCENTAGE</span><strong id="icCppPercent">27.15%</strong></div>
+<div class="calc-result"><span>NTB INCENTIVE</span><strong id="icNtbIncentive">₹5,610.00</strong></div>
+<div class="calc-result"><span>ETB INCENTIVE</span><strong id="icEtbIncentive">₹4,000.00</strong></div>
+<div class="calc-result"><span>CPP DEDUCT</span><strong id="icCppDeductOut"></strong><small id="icCppRule" style="display:block;margin-top:4px"></small></div><div class="calc-result"><span>TOTAL INCENTIVE</span><strong id="icIncentive">₹17,027.70</strong></div>
+<div class="calc-result"><span>TOTAL SALARY (BASIC + INCENTIVE)</span><strong id="icTotalSalary">₹34,527.70</strong></div>
+</div><small>Formula used: CPP Percentage = CPP Count ÷ Total File × 100. NTB Incentive = NTB Count × (tier rate + ₹20): below 76 files ₹50 rate; 76–100 ₹60; 101–150 ₹70; 151–250 ₹90. ETB Incentive = ETB Count × tier rate: below 76 files ₹40; 76–100 ₹45; 101–150 ₹50; 151–250 ₹70. CPP Deduction = CPP Amount without 18% GST (CPP Amount ÷ 1.18) multiplied by the tier rate: above 15% up to 20% = 1.75%; above 20% up to 25% = 1.95%; above 25% up to 35% = 2.40%; above 35% up to 40% = 2.70%. At 15% or below, or above 40%, CPP deduction is ₹0. Total Incentive = ETB Incentive + NTB Incentive + calculated CPP Deduction. Total Salary = Basic Salary (default ₹17,500) + Total Incentive. ETB Sum, NTB Sum and LI Sum are not included in this new incentive rule. Above 250 files, no ETB or NTB rate is set because no rule was provided.</small></div></section><section id="dashboard"><h2>Dashboard</h2><div class="controls" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px"><label>Filter Month <select id="filterMonth"><option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></label><label>Filter Year <select id="filterYear"><option value="">All Years</option></select></label><button type="button" id="resetDashboardFilters">Reset Month/Year</button><button type="button" id="findDupes" style="background:#b45309">Check duplicates</button></div><p id="dupeInfo" style="font-size:13px;margin:0 0 12px;color:#92400e"></p><div class="dashgrid" id="dashMetrics"></div><div class="dashrow"><div><h3>Sales by ETB / NTB</h3><div id="customerMix"></div></div><div><h3>Cross Sell Summary</h3><div id="crossMix"></div></div><div><h3>Monthly Sales Value</h3><div id="monthlyMix"></div></div></div><small>Month and Year filters update only the dashboard figures. The sales list below always shows all sales and uses its own search and date filters. Existing sales fields and workflows are unchanged.</small></section><section class="controls"><h2>Import delivery order</h2><input id="pdf" type="file" accept="application/pdf"><button id="extract">Import PDF</button><div id="autoFolderBox" style="margin:10px 0;padding:12px;border:1px dashed #93c5fd;border-radius:10px;background:#f8fafc"><strong>Auto PDF collector (watch folder)</strong><br><button type="button" id="pickFolder">Choose PDF folder</button><button type="button" id="reconnectFolder" style="display:none">Reconnect folder</button><button type="button" id="checkFolderNow">Check now</button><button type="button" id="stopFolder" style="background:#64748b">Stop watching</button><label style="display:inline-block;width:auto;margin-left:6px">Check every <select id="folderInterval" style="display:inline-block;width:auto;margin-top:0"><option value="5">5 sec</option><option value="10" selected>10 sec</option><option value="30">30 sec</option><option value="60">1 min</option></select></label><label style="display:inline-block;width:auto;margin-left:10px"><input type="checkbox" id="folderAutoSave" style="display:inline;width:auto"> Auto save sale after import</label><input id="folderFallback" type="file" webkitdirectory multiple style="display:none"><p id="folderStatus" style="margin:6px 0 0;font-size:13px;color:#334155">No folder selected.</p></div><p id="status">Import a text-based Bajaj DO PDF (manually, or automatically from a watched folder), review the values, then save the sale. Internet is required to load the PDF reader. Scanned PDFs are not supported.</p><details><summary>Extracted text / paste PDF text</summary><textarea id="raw" rows="8" style="width:100%" placeholder="Alternatively paste the parsed DO text here"></textarea><button id="parse">Fill from pasted text</button></details><small>PDF contents are processed in this browser, not uploaded. Missing fields are left blank; no sale is saved until you click Save Sale.</small></section><section><h2 id="title">Sale details</h2><form id="form"><div class="grid" id="fields"></div><button>Save Sale</button><button type="button" id="clear">New / Clear Form</button></form></section><section><div class="controls"><input id="search" placeholder="Search customer / product"><label>From <input id="from" type="date"></label><label>To <input id="to" type="date"></label><button id="csv">Export filtered CSV</button><input id="importCsvFile" type="file" accept=".csv,text/csv"><button type="button" id="importCsvBtn">Import CSV</button><button id="backup">Backup all data (JSON)</button><input id="restore" type="file" accept="application/json"><button onclick="print()">Print</button></div><p id="totals"></p><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div><small>Sales are saved in this browser and can also be backed up/restored in Google Drive after Google sign-in and Drive API setup. JSON file backup remains available.</small></section></main><script>
+const $=id=>document.getElementById(id), KEY='daily_sales_report_v1';
+const cols=[['date','Date','date'],['customer','Customer Name','text'],['mobileNumber','Mobile Number','text'],['doId','DO ID','text'],['etbNtb','ETB / NTB','select'],['mandateMethod','Mandate Method','select'],['digitalMandateType','Digital Mandate Type','select'],['upiType','UPI Type','select'],['crossType','Cross Sell Type','select'],['crossValue','Cross Sell Value','number'],['product','Product Name','text'],['price','Product Price','number'],['downPayment','Down Payment','number'],['netDisbursement','Net Disbursement','number'],['financeScheme','Finance Scheme','text'],['emi','EMI','number'],['emiDate','EMI Date','date'],['isdName','ISD Name','text']];
+let sales=[],editId=null;
+try{sales=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('daily_sales_report_v2')||'[]');if(!Array.isArray(sales))sales=[]}catch(e){alert('Could not read saved data. Restore a backup if available.')}
+const selectValues={etbNtb:['','ETB','NTB'],mandateMethod:['','Digital','Physical'],digitalMandateType:['','UPI','OTP Mandate'],upiType:['','Bajaj Pay','Other UPI'],crossType:['','CPP','LI']};
+for(const [id,label,type] of cols){const l=document.createElement('label');l.id=id+'Field';l.textContent=label;const x=document.createElement(type==='select'?'select':'input');x.id=id;if(type==='select'){for(const v of (selectValues[id]||[''])){const o=document.createElement('option');o.value=v;o.textContent=v||'Select';x.append(o)}}else{x.type=type;if(type==='number'){x.min='0';x.step='0.01'}}x.required=['date','customer','product','price'].includes(id);l.append(x);$('fields').append(l)}
+function updateMandateFields(){const method=$('mandateMethod').value,digital=$('digitalMandateType').value;$('digitalMandateTypeField').style.display=method==='Digital'?'':'none';$('upiTypeField').style.display=method==='Digital'&&digital==='UPI'?'':'none'}
+for(const id of ['mandateMethod','digitalMandateType','upiType'])$(id).addEventListener('change',updateMandateFields);
+updateMandateFields();
+function normDo(v){return String(v??'').trim().toUpperCase().replace(/\s+/g,'')}
+function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function clear(){editId=null;$('form').reset();$('date').value=today();$('title').textContent='Sale details';updateMandateFields()}
+function persist(next){try{localStorage.setItem(KEY,JSON.stringify(next));sales=next;populateYears();render();if(window.cloudSyncSales)window.cloudSyncSales(next);return true}catch(e){alert('Save failed. Browser storage is unavailable or full. Export a backup.');return false}}
+$('clear').onclick=clear;
+$('form').onsubmit=e=>{e.preventDefault();const r={id:editId||String(Date.now())+Math.random().toString(36).slice(2)};for(const [id,,type]of cols)r[id]=type==='number'?($ (id).value===''?'':Number($(id).value)):$(id).value.trim();{const dk=normDo(r.doId);if(dk&&sales.some(x=>x.id!==r.id&&normDo(x.doId)===dk)&&!confirm('DO ID '+r.doId+' is already saved. Save it again as a duplicate?'))return;}if(persist(editId?sales.map(s=>s.id===editId?r:s):[...sales,r]))clear()};
+function dashList(){return sales.filter(s=>(!$('filterMonth').value||String(s.date||'').slice(5,7)===$('filterMonth').value)&&(!$('filterYear').value||String(s.date||'').slice(0,4)===$('filterYear').value))}
+function dupeReport(list){const groups={};let blank=0;for(const x of list){const k=normDo(x.doId);if(!k){blank++;continue}(groups[k]=groups[k]||[]).push(x)}const dup=Object.entries(groups).filter(([,a])=>a.length>1);return{unique:Object.keys(groups).length,blank,dup,extra:dup.reduce((n,[,a])=>n+a.length-1,0)}}
+function updateDupeInfo(){const list=dashList(),r=dupeReport(list);$('dupeInfo').textContent=list.length+' sales in this view | '+r.unique+' unique DO IDs'+(r.extra?' | '+r.extra+' duplicate entries':'')+(r.blank?' | '+r.blank+' without DO ID':'')}
+const colFilters={};
+function cellText(r,id,type){return r[id]===undefined||r[id]===''?'—':type==='number'?Number(r[id]).toLocaleString('en-IN',{minimumFractionDigits:2}):String(r[id])}
+function matchColumns(r){return cols.every(([id,,type])=>{const q=(colFilters[id]||'').trim().toLowerCase();if(!q)return true;const shown=cellText(r,id,type).toLowerCase();if(q==='(blank)')return shown==='—';if(type==='select')return shown===q;return shown.includes(q)||(type==='number'&&shown.replace(/,/g,'').includes(q.replace(/,/g,'')))})}
+function buildHead(){const names=document.createElement('tr'),filters=document.createElement('tr');filters.className='colFilterRow';for(const [id,name,type]of cols){const th=document.createElement('th');th.textContent=name;names.append(th);const cell=document.createElement('th'),box=document.createElement(type==='select'?'select':'input');box.className='colFilter';box.dataset.col=id;box.setAttribute('aria-label','Filter '+name);if(type==='select'){for(const [value,label]of [['','All'],...selectValues[id].filter(Boolean).map(v=>[v,v]),['(blank)','(Blank)']]){const o=document.createElement('option');o.value=value;o.textContent=label;box.append(o)}}else{box.type='search';box.placeholder='Filter';box.setAttribute('list','list_'+id);const dl=document.createElement('datalist');dl.id='list_'+id;cell.append(dl)}box.oninput=()=>{colFilters[id]=box.value;render()};cell.prepend(box);filters.append(cell)}const act=document.createElement('th');act.textContent='Actions';names.append(act);const last=document.createElement('th'),reset=document.createElement('button');reset.type='button';reset.textContent='Clear filters';reset.onclick=()=>{for(const k in colFilters)delete colFilters[k];for(const box of $('head').querySelectorAll('.colFilter'))box.value='';render()};last.append(reset);filters.append(last);$('head').replaceChildren(names,filters)}
+function updateFilterLists(){for(const [id,,type]of cols){const dl=$('list_'+id);if(!dl)continue;const values=[...new Set(sales.map(s=>cellText(s,id,type)).filter(v=>v!=='—'))].sort();dl.replaceChildren(...values.map(v=>{const o=document.createElement('option');o.value=v;return o}))}}
+function visible(){return sales.filter(matchColumns).filter(s=>(!$('from').value||s.date>=$('from').value)&&(!$('to').value||s.date<=$('to').value)&&[s.customer,s.product,s.financeScheme].join(' ').toLowerCase().includes($('search').value.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date))}
+function renderDashboard(list){const sum=k=>list.reduce((a,s)=>a+Number(s[k]||0),0);const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});const cppCount=list.filter(s=>String(s.crossType||'').trim().toUpperCase()==='CPP').length;const cppPercent=list.length?(cppCount/list.length*100):0;const ntbCount=list.filter(s=>String(s.etbNtb||'').trim().toUpperCase()==='NTB').length;const ntbPercent=list.length?(ntbCount/list.length*100):0;const upiRows=list.filter(s=>String(s.mandateMethod||'').trim()==='Digital'&&String(s.digitalMandateType||'').trim()==='UPI');const bajajPayCount=upiRows.filter(s=>String(s.upiType||'').trim()==='Bajaj Pay').length;const bajajPayPercent=upiRows.length?(bajajPayCount/upiRows.length*100):0;const metrics=[['Total Sales',list.length],['Product Value',money(sum('price'))],['Down Payment',money(sum('downPayment'))],['Cross Sell Value',money(sum('crossValue'))],['Total EMI',money(sum('emi'))],['ETB / NTB Mix',list.filter(s=>s.etbNtb).length],['CPP Count',cppCount],['CPP Percent',cppPercent.toFixed(2)+'%'],['NTB %',ntbPercent.toFixed(2)+'%'],['Bajaj Pay %',upiRows.length?bajajPayPercent.toFixed(2)+'%':'—']];$('dashMetrics').replaceChildren();for(const [label,value] of metrics){const d=document.createElement('div');d.className='metric';const l=document.createElement('span');l.textContent=label;const v=document.createElement('strong');v.textContent=value;d.append(l,v);$('dashMetrics').append(d)}const bars=(target,items)=>{target.replaceChildren();const max=Math.max(1,...items.map(x=>x[1]));for(const [label,value] of items){const line=document.createElement('div');line.className='barline';const name=document.createElement('span');name.textContent=label;const track=document.createElement('div');track.className='bartrack';const fill=document.createElement('div');fill.className='barfill';fill.style.width=(value/max*100)+'%';track.append(fill);const val=document.createElement('span');val.textContent=typeof value==='number'&&target.id==='monthlyMix'?money(value):String(value);line.append(name,track,val);target.append(line)}};bars($('customerMix'),['ETB','NTB'].map(k=>[k,list.filter(s=>s.etbNtb===k).length]));bars($('crossMix'),['CPP','LI'].map(k=>[k,list.filter(s=>s.crossType===k).length]));const months={};for(const s of list){if(s.date){const k=s.date.slice(0,7);months[k]=(months[k]||0)+Number(s.price||0)}}bars($('monthlyMix'),Object.entries(months).sort((a,b)=>a[0].localeCompare(b[0])).slice(-6).map(([k,v])=>[k,v]));if(!Object.keys(months).length)$('monthlyMix').textContent='No dated sales yet.'}
+function render(){ if(!$('head').children.length)buildHead();updateFilterLists();$('rows').replaceChildren();const list=visible();for(const r of list){const row=document.createElement('tr');for(const [id,,type]of cols){const td=document.createElement('td');td.textContent=r[id]===undefined||r[id]===''?'—':type==='number'?Number(r[id]).toLocaleString('en-IN',{minimumFractionDigits:2}):r[id];row.append(td)}const td=document.createElement('td');for(const action of ['Edit','Delete']){const b=document.createElement('button');b.textContent=action;b.onclick=()=>{if(action==='Delete'){if(confirm('Delete this sale?'))persist(sales.filter(s=>s.id!==r.id))}else{clear();editId=r.id;for(const [id]of cols)$(id).value=r[id]??'';updateMandateFields();$('title').textContent='Editing sale';window.scrollTo(0,0)}};td.append(b)}row.append(td);$('rows').append(row)}const sum=k=>list.reduce((a,s)=>a+Number(s[k]||0),0).toLocaleString('en-IN',{minimumFractionDigits:2});$('totals').textContent=`${list.length} sales | Sales ₹${sum('price')} | Down payment ₹${sum('downPayment')} | Cross sell ₹${sum('crossValue')}`;renderDashboard(dashList());updateDupeInfo();if(window.syncIncentiveFromDashboard)window.syncIncentiveFromDashboard()}
+function populateYears(){const sel=$('filterYear'),selected=sel.value,years=[...new Set(sales.map(s=>s.date&&s.date.slice(0,4)).filter(Boolean))].sort((a,b)=>b.localeCompare(a));sel.replaceChildren();const all=document.createElement('option');all.value='';all.textContent='All Years';sel.append(all);for(const year of years){const o=document.createElement('option');o.value=year;o.textContent=year;sel.append(o)}sel.value=years.includes(selected)?selected:''} $('findDupes').onclick=()=>{const r=dupeReport(sales);if(!r.extra){alert('No duplicate DO IDs found.'+(r.blank?' '+r.blank+' sales have no DO ID.':''));return}const sample=r.dup.slice(0,15).map(([k,a])=>k+' × '+a.length).join('\n');if(!confirm('Found '+r.extra+' duplicate entries across '+r.dup.length+' DO IDs:\n'+sample+(r.dup.length>15?'\n…':'')+'\n\nRemove duplicates and keep one entry per DO ID? A backup file will be downloaded first.'))return;download(JSON.stringify(sales,null,2),'sales-backup-before-dedupe.json','application/json');const score=x=>cols.filter(([k])=>x[k]!==''&&x[k]!=null).length;const keep=new Set();for(const [,a] of r.dup){keep.add(a.slice().sort((p,q)=>score(q)-score(p))[0].id)}const dupKeys=new Set(r.dup.map(([k])=>k));if(persist(sales.filter(x=>{const k=normDo(x.doId);return !dupKeys.has(k)||keep.has(x.id)})))alert('Removed '+r.extra+' duplicate entries.')};
+$('resetDashboardFilters').onclick=()=>{$('filterMonth').value='';$('filterYear').value='';render()};
+for(const id of ['search','from','to','filterMonth','filterYear'])$(id).oninput=render;
+function parseDO(raw){const lines=raw.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);const t=raw.replace(/\s+/g,' ');const capture=re=>(t.match(re)||[])[1]||'';const NUM='(\\d[\\d,]*(?:\\.\\d+)?)(?![\\d%])';const cur='(?:₹|Rs\\.?|INR)?';const labRe=lab=>new RegExp('\\b(?:'+lab+')\\s*(?:\\([^)]*\\))?\\s*[:\\-–=]?\\s*'+cur+'\\s*'+NUM,'i');
+const amountOf=(key,labs)=>{const c=(window.__doCols||{})[key];if(c)return c;for(const lab of labs){const m=t.match(labRe(lab));if(m)return m[1].replace(/,/g,'')}for(const lab of labs){const lr=new RegExp('\\b(?:'+lab+')\\s*(?:\\([^)]*\\))?\\s*[:\\-–=]?\\s*'+cur+'\\s*$','i');for(let i=0;i<lines.length-1;i++){if(lr.test(lines[i])){const n=lines[i+1].match(new RegExp('^'+cur+'\\s*'+NUM,'i'));if(n)return n[1].replace(/,/g,'')}}}return ''};
+const mobileOf=()=>{let m=t.match(/(?:Mobile|Mob\.?|Contact|Phone|Cell)\s*(?:No\.?|Number|#)?\s*[:#-]?\s*(?:\+?91[-\s]?)?([6-9]\d{4}\s?\d{5})(?!\d)/i);if(m)return m[1].replace(/\s/g,'');m=t.match(/(?<![\d.,])(?:\+?91[-\s]?)?([6-9]\d{9})(?![\d])/);return m?m[1]:''};
+const d=capture(/\bDate\s*:\s*(\d{2}[\/-]\d{2}[\/-]\d{4})/i);let cardCharges=window.__doCardChargeThirdColumn??'';if(cardCharges===''){const labelRe=/Card\s+Charges\s*\(\s*EMI\s*,\s*Add\s+on\s+Card\s*\)|Card\s+(?:Charges|Fees)/i;const m=labelRe.exec(t);if(m){const tail=t.slice(m.index+m[0].length, m.index+m[0].length+180);const nums=tail.match(/(?:₹|Rs\.?|INR)?\s*([\d,]+(?:\.\d+)?)/ig)||[];if(nums.length){const parsed=nums.map(x=>x.match(/[\d,]+(?:\.\d+)?/)[0].replace(/,/g,''));cardCharges=parsed.length>=3?parsed[2]:parsed[parsed.length-1]}}}const charge=Number(String(cardCharges).replace(/,/g,''));const etbNtb=cardCharges===''?'':charge===530?'NTB':charge===0?'ETB':'';return {date:d?d.slice(6)+'-'+d.slice(3,5)+'-'+d.slice(0,2):'',customer:capture(/loan application of\s+(?:Mr\s*\/\s*Miss\s*\/\s*Mrs\.?\s*|Mr\.?\s+|Mrs\.?\s+|Ms\.?\s+)?(.+?)\s+has been approved/i),mobileNumber:mobileOf(),doId:capture(/\b(?:DO\s*(?:ID|No\.?|Number)|Delivery\s*Order\s*(?:ID|No\.?|Number))\s*[:#-]?\s*([A-Z0-9\/-]+)/i),etbNtb,product:capture(/\bModel\s*:?\s*(.+?)\s+EAN\s+Number/i),price:amountOf('price',['Product\\s+Price','Asset\\s+Cost','Cost\\s+of\\s+(?:the\\s+)?Product','Invoice\\s+(?:Value|Amount)']),downPayment:amountOf('downPayment',['Total\\s+Deductions?']),netDisbursement:amountOf('netDisbursement',['Net\\s+Disburs(?:ement|al)(?:\\s+Amount)?']),financeScheme:capture(/Scheme\s+Code\s*\(GT\s*\/\s*AE\)\s*:?\s*(\d+\s*\([^)]*\))/i),emi:amountOf('emi',['Total\\s+EMI','EMI\\s+Amount','Monthly\\s+EMI'])}}
+function fill(raw){if(editId&&!confirm('Replace the form with a new imported sale?'))return;clear();const data=parseDO(raw);for(const [id]of cols)$(id).value=data[id]??'';updateMandateFields();const missing=Object.entries(data).filter(([k,v])=>v==='').map(([k])=>cols.find(c=>c[0]===k)[1]);$('status').textContent='Imported fields are ready for review. '+(missing.length?'Not detected: '+missing.join(', ')+'. ':'')+'ETB/NTB is auto-filled from the third-column Card Charges (EMI, Add on Card) value (530 = NTB, 0 = ETB). Cross sell and EMI date may require manual entry. Click Save Sale after checking.'}
+$('parse').onclick=()=>{window.__doCardChargeThirdColumn='';window.__doCols={};fill($('raw').value)};
+async function importPdfFile(f){$('extract').disabled=true;try{if(!window.pdfjsLib)throw Error('PDF reader did not load. Connect to the internet and reopen this page.');$('status').textContent='Reading PDF: '+f.name+' …';pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let text='',chargeFromThirdColumn='';const cols={};const targets={price:/^(?:Product\s+Price|Asset\s+Cost)$/i,downPayment:/^Total\s+Deductions?$/i,netDisbursement:/^Net\s+Disburs(?:ement|al)(?:\s+Amount)?$/i,emi:/^Total\s+EMI$/i};const numOf=s=>{const m=String(s).trim().match(/^(?:₹|Rs\.?|INR)?\s*(\d[\d,]*(?:\.\d+)?)(?:\s*\/-)?$/i);return m?m[1].replace(/,/g,''):''};
+for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n),content=await page.getTextContent(),items=content.items.filter(x=>x.str&&x.str.trim()).map(x=>({str:x.str.trim(),x:x.transform?.[4]||0,y:x.transform?.[5]||0}));text+=items.map(x=>x.str).join(' ')+'\n';const lines=[];for(const item of items){let line=lines.find(v=>Math.abs(v.y-item.y)<3);if(!line){line={y:item.y,items:[]};lines.push(line)}line.items.push(item)}for(const line of lines){line.items.sort((a,b)=>a.x-b.x);const joined=line.items.map(x=>x.str).join(' ');if(chargeFromThirdColumn===''&&/Card\s+Charges\s*\(\s*EMI\s*,\s*Add\s+on\s+Card\s*\)/i.test(joined)){const labelIndex=line.items.findIndex(x=>/Card/i.test(x.str));const after=line.items.slice(Math.max(0,labelIndex));const nums=after.map(x=>({x:x.x,m:x.str.match(/(?:₹|Rs\.?|INR)?\s*([\d,]+(?:\.\d+)?)/i)})).filter(x=>x.m).map(x=>({x:x.x,v:x.m[1].replace(/,/g,'')}));if(nums.length)chargeFromThirdColumn=nums.length>=3?nums[2].v:nums[nums.length-1].v}
+for(const key in targets){if(cols[key])continue;const li=line.items.findIndex(it=>targets[key].test(it.str));if(li<0)continue;let val='';for(const it of line.items.slice(li+1)){val=numOf(it.str);if(val)break}if(val)cols[key]=val}}}
+await doc.destroy();window.__doCardChargeThirdColumn=chargeFromThirdColumn;window.__doCols=cols;$('raw').value=text;if(!text.trim())throw Error('No readable text found. This PDF may need OCR.');fill(text);return true}catch(e){$('status').textContent=e.message;return false}finally{$('extract').disabled=false}}
+$('extract').onclick=async()=>{const f=$('pdf').files[0];if(!f){$('status').textContent='Choose a PDF first.';return}await importPdfFile(f)};
+// ===== Auto PDF collector: watches a chosen folder and auto-imports the latest PDF =====
+(function(){
+ const DB='do_pdf_watch',STORE='h',LAST='do_pdf_watch_last',SETTINGS='do_pdf_watch_settings';
+ let dir=null,timer=null,busy=false;
+ const st=m=>{$('folderStatus').textContent=m};
+ const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+ async function saveHandle(h){try{const db=await idb();db.transaction(STORE,'readwrite').objectStore(STORE).put(h,'dir')}catch(e){}}
+ async function loadHandle(){try{const db=await idb();return await new Promise(res=>{const q=db.transaction(STORE).objectStore(STORE).get('dir');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+ async function clearHandle(){try{const db=await idb();db.transaction(STORE,'readwrite').objectStore(STORE).delete('dir')}catch(e){}}
+ const sig=f=>f.name+'|'+f.size+'|'+f.lastModified;
+ const settings=()=>{try{return JSON.parse(localStorage.getItem(SETTINGS)||'{}')}catch(e){return{}}};
+ const saveSettings=()=>localStorage.setItem(SETTINGS,JSON.stringify({interval:$('folderInterval').value,autoSave:$('folderAutoSave').checked}));
+ const s0=settings();if(s0.interval)$('folderInterval').value=s0.interval;$('folderAutoSave').checked=!!s0.autoSave;
+ async function latestPdf(){let best=null;for await(const e of dir.values()){if(e.kind!=='file'||!/\.pdf$/i.test(e.name))continue;try{const f=await e.getFile();if(!best||f.lastModified>best.lastModified)best=f}catch(_){}}return best}
+ async function handleLatest(f,manual){
+  if(!f){st('Watching "'+dir.name+'" — no PDF found yet. Last check: '+new Date().toLocaleTimeString());return}
+  const isNew=localStorage.getItem(LAST)!==sig(f);
+  if(!isNew&&!manual){st('Watching "'+dir.name+'" — latest PDF: '+f.name+' (already imported). Last check: '+new Date().toLocaleTimeString());return}
+  if(editId){st('New PDF "'+f.name+'" found, but you are editing a sale. Finish or clear the form, it will import on the next check.');return}
+  localStorage.setItem(LAST,sig(f));
+  const ok=await importPdfFile(f);
+  st((ok?'Auto-imported: ':'Could not import: ')+f.name+' ('+new Date(f.lastModified).toLocaleString()+'). Watching "'+(dir?dir.name:'folder')+'".');
+  if(ok&&$('folderAutoSave').checked&&!editId){const doId=$('doId').value.trim();if(doId&&sales.some(x=>String(x.doId||'').trim()===doId)){st('PDF '+f.name+' imported, but DO ID '+doId+' already exists — not auto-saved. Review the form.');}else{$('form').requestSubmit();st('Auto-imported and saved: '+f.name+'.');}}
+  else if(ok)document.getElementById('title').scrollIntoView({behavior:'smooth'});
+ }
+ async function check(manual){if(!dir||busy)return;busy=true;try{if(await dir.queryPermission({mode:'read'})!=='granted'){stopTimer();$('reconnectFolder').style.display='';st('Permission needed for "'+dir.name+'". Click Reconnect folder.');return}await handleLatest(await latestPdf(),manual)}catch(e){st('Folder check failed: '+e.message)}finally{busy=false}}
+ function stopTimer(){if(timer)clearInterval(timer);timer=null}
+ function startTimer(){stopTimer();timer=setInterval(()=>check(false),Number($('folderInterval').value)*1000);check(false)}
+ async function useDir(h,fresh){dir=h;if(fresh)localStorage.removeItem(LAST);await saveHandle(h);$('reconnectFolder').style.display='none';st('Watching "'+h.name+'" …');startTimer()}
+ const supported='showDirectoryPicker' in window;
+ $('pickFolder').onclick=async()=>{if(!supported){$('folderFallback').click();return}try{const h=await window.showDirectoryPicker({mode:'read',id:'do-pdfs'});await useDir(h,true)}catch(e){if(e.name!=='AbortError')st('Could not open folder: '+e.message)}};
+ $('reconnectFolder').onclick=async()=>{if(!dir)return;try{if(await dir.requestPermission({mode:'read'})==='granted')await useDir(dir,false);else st('Permission denied.')}catch(e){st('Reconnect failed: '+e.message)}};
+ $('checkFolderNow').onclick=async()=>{if(!supported){$('folderFallback').click();return}if(!dir){st('Choose a PDF folder first.');return}await check(true)};
+ $('stopFolder').onclick=async()=>{stopTimer();dir=null;await clearHandle();$('reconnectFolder').style.display='none';st('Stopped. No folder selected.')};
+ $('folderInterval').onchange=()=>{saveSettings();if(dir&&timer)startTimer()};
+ $('folderAutoSave').onchange=saveSettings;
+ // Fallback for browsers without folder access (Firefox/Safari): pick the folder, the newest PDF in it is imported.
+ $('folderFallback').onchange=async()=>{const pdfs=[...$('folderFallback').files].filter(f=>/\.pdf$/i.test(f.name)).sort((a,b)=>b.lastModified-a.lastModified);$('folderFallback').value='';if(!pdfs.length){st('No PDF found in that folder.');return}const ok=await importPdfFile(pdfs[0]);st((ok?'Imported latest PDF: ':'Could not import: ')+pdfs[0].name+'. This browser cannot watch folders continuously; use Chrome or Edge for automatic watching, or click Check now again.')};
+ if(!supported){$('reconnectFolder').style.display='none';$('folderInterval').disabled=true;st('This browser cannot watch a folder automatically. Click "Choose PDF folder" to import the newest PDF from a folder. For automatic watching use Chrome or Edge.')}
+ else loadHandle().then(async h=>{if(!h)return;dir=h;try{if(await h.queryPermission({mode:'read'})==='granted'){st('Watching "'+h.name+'" …');startTimer()}else{$('reconnectFolder').style.display='';st('Saved folder "'+h.name+'" found. Click Reconnect folder to resume auto import.')}}catch(e){}});
+})();
+function download(content,name,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('csv').onclick=()=>{const safe=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};download('\ufeff'+[cols.map(c=>c[1]),...visible().map(s=>cols.map(c=>s[c[0]]))].map(r=>r.map(safe).join(',')).join('\r\n'),'sales.csv','text/csv;charset=utf-8')};
+$('importCsvBtn').onclick=()=>{const f=$('importCsvFile').files[0];if(!f){$('importCsvFile').click();return;}importCsv(f);};
+$('importCsvFile').onchange=()=>{const f=$('importCsvFile').files[0];if(f)importCsv(f);};
+function parseCsvRows(text){const rows=[];let row=[],field='',quoted=false;for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='"'&&text[i+1]==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}else if(ch==='"')quoted=true;else if(ch===','){row.push(field);field='';}else if(ch==='\n'){row.push(field.replace(/\r$/,''));if(row.some(v=>v.trim()!==''))rows.push(row);row=[];field='';}else field+=ch;}if(field!==''||row.length){row.push(field.replace(/\r$/,''));if(row.some(v=>v.trim()!==''))rows.push(row);}return rows;}
+async function importCsv(file){try{const text=(await file.text()).replace(/^\uFEFF/,'');const rows=parseCsvRows(text);if(rows.length<2)throw Error('CSV must contain a header row and at least one data row.');const norm=v=>String(v??'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');const header=rows[0].map(norm);const aliases={date:['date'],customer:['customername','customer'],mobileNumber:['mobilenumber','mobile','contactnumber','contactno'],doId:['doid','deliveryorderid','dono'],etbNtb:['etbntb','etb/ntb','customertype'],crossType:['crossselltype','crosstype'],crossValue:['crosssellvalue','crossvalue'],product:['productname','product'],price:['productprice','price'],downPayment:['downpayment','dp'],netDisbursement:['netdisbursement','netdisbursementamount'],financeScheme:['financescheme','scheme','schemecode'],emi:['emi','totalemi'],emiDate:['emidate'],ntbPercent:['ntbpercent'],mandateMethod:['mandatemethod','mandate'],digitalMandateType:['digitalmandatetype','digitalmandate'],upiType:['upitype'],bajajPayPercent:['bajajpaypercent','bajajpay']};const indexes={};for(const [id,label] of cols){const accepted=[norm(id),norm(label),...(aliases[id]||[])];indexes[id]=header.findIndex(h=>accepted.includes(h));}if(indexes.date<0&&indexes.customer<0&&indexes.product<0)throw Error('Could not recognize CSV headers. Use a CSV exported from this Sales Report.');const imported=[];for(const cells of rows.slice(1)){if(!cells.some(v=>String(v??'').trim()!==''))continue;const r={id:'csv_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)};for(const [id,,type] of cols){const idx=indexes[id];let v=idx<0?'':String(cells[idx]??'').trim();if(type==='number'&&v!==''){v=v.replace(/[₹,\s]/g,'');const n=Number(v);v=Number.isFinite(n)?n:'';}r[id]=v;}if(r.date||r.customer||r.product)imported.push(r);}if(!imported.length)throw Error('No usable sales rows found in this CSV.');const seen=new Set(sales.map(x=>normDo(x.doId)).filter(Boolean));const fresh=[];let skipped=0;for(const r of imported){const k=normDo(r.doId);if(k&&seen.has(k)){skipped++;continue}if(k)seen.add(k);fresh.push(r)}if(!fresh.length){alert('All '+imported.length+' rows already exist (same DO ID). Nothing imported.');$('importCsvFile').value='';return}if(!confirm('Import '+fresh.length+' new sales rows?'+(skipped?' '+skipped+' rows skipped because their DO ID already exists.':'')+' Existing sales will be kept.'))return;if(persist([...sales,...fresh])){alert('Successfully imported '+fresh.length+' sales rows.'+(skipped?' Skipped '+skipped+' duplicate DO IDs.':''));$('importCsvFile').value='';}}catch(e){alert('CSV import failed: '+e.message);}}
+$('backup').onclick=()=>download(JSON.stringify(sales,null,2),'sales-backup.json','application/json');
+$('restore').onchange=async()=>{try{const a=JSON.parse(await $('restore').files[0].text());if(!Array.isArray(a)||a.some(r=>!r||typeof r.id!=='string'||typeof r.date!=='string'||cols.some(([k])=>r[k]!=null&&!['string','number'].includes(typeof r[k]))))throw Error('Invalid backup');if(confirm('Replace all saved sales with this backup of '+a.length+' entries?'))persist(a)}catch(e){alert('Restore failed: '+e.message)}};
+// Incentive calculator: separate from sales data; inputs remain local to this page.
+(function(){
+ const ids=['icFiles','icEtb','icNtb','icCppCount','icCppAmount','icLiCount','icLiAmount','icEtbSum','icNtbSum','icCppDeduct','icLiSum','icBasicSalary'];
+ const val=id=>Number($(id).value||0);
+ const money=n=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ function calc(){
+   const files=val('icFiles'),cpp=val('icCppCount'),ntb=val('icNtb'),etb=val('icEtb');
+   $('icCppPercent').textContent=(files?cpp/files*100:0).toFixed(2)+'%';
+   // NTB incentive tiers interpreted as contiguous ranges: <=75, 76-100, 101-150, 151-250.
+   // Each tier adds its base amount per NTB plus ₹20 per NTB.
+   let ntbRate=null;
+   if(files < 76) ntbRate=50;
+   else if(files <= 100) ntbRate=60;
+   else if(files <= 150) ntbRate=70;
+   else if(files <= 250) ntbRate=90;
+   const ntbIncentive=ntbRate===null?0:ntb*(ntbRate+20);
+   let etbRate=null;
+   if(files < 76) etbRate=40;
+   else if(files <= 100) etbRate=45;
+   else if(files <= 150) etbRate=50;
+   else if(files <= 250) etbRate=70;
+   const etbIncentive=etbRate===null?0:etb*etbRate;
+   $('icNtbIncentive').textContent=ntbRate===null?'No rate set':money(ntbIncentive);
+   $('icEtbIncentive').textContent=etbRate===null?'No rate set':money(etbIncentive);
+   const cppPercent=files?cpp/files*100:0;
+   // CPP deduction tiers: deduct 18% GST from CPP amount, then apply the tier percentage.
+   // Strict ranges mean exact boundary values are outside the specified tiers.
+   // Contiguous tiers (no gaps at 20%, 25%, 35%). Percent rounded to 2 decimals as displayed.
+   const pct=Math.round(cppPercent*100)/100;
+   let cppDeductionRate=0;
+   if(pct>15 && pct<=20) cppDeductionRate=0.0175;
+   else if(pct>20 && pct<=25) cppDeductionRate=0.0195;
+   else if(pct>25 && pct<=35) cppDeductionRate=0.024;
+   else if(pct>35 && pct<=40) cppDeductionRate=0.027;
+   // Remove 18% GST: amount is GST-inclusive, so base = amount / 1.18
+   const cppBase=val('icCppAmount')/1.18;
+   const cppDeduction=Math.round(cppBase*cppDeductionRate*100)/100;
+   $('icCppDeduct').value=cppDeduction.toFixed(2);
+   $('icCppRule').textContent='CPP '+pct.toFixed(2)+'% → rate '+(cppDeductionRate*100).toFixed(2)+'% × ₹'+cppBase.toLocaleString('en-IN',{maximumFractionDigits:2})+' (CPP Amount ÷ 1.18) = '+money(cppDeduction)+(cppDeductionRate?'':' (CPP % outside 15–40%, no deduction)');
+   const totalIncentive=etbIncentive+ntbIncentive+cppDeduction;
+   $('icCppDeductOut').textContent=money(cppDeduction);
+   $('icIncentive').textContent=money(totalIncentive);
+   $('icTotalSalary').textContent=money(val('icBasicSalary')+totalIncentive);
+   return {etbIncentive,ntbIncentive,cppDeduction,totalIncentive};
+ }
+ const AUTOKEY='ic_auto_dashboard';
+ $('icAutoDash').checked=localStorage.getItem(AUTOKEY)!=='0';
+ const fetched=['icFiles','icEtb','icNtb','icCppCount','icCppAmount','icLiCount','icLiAmount','icEtbSum','icNtbSum'];
+ const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ function fetchFromDashboard(){
+   const list=dashList(),up=v=>String(v||'').trim().toUpperCase();
+   const cppRows=list.filter(s=>up(s.crossType)==='CPP'),liRows=list.filter(s=>up(s.crossType)==='LI');
+   const sumv=a=>Math.round(a.reduce((n,s)=>n+Number(s.crossValue||0),0)*100)/100;
+   const set=(id,v)=>{$(id).value=v};
+   set('icFiles',list.length);
+   set('icEtb',list.filter(s=>up(s.etbNtb)==='ETB').length);
+   set('icNtb',list.filter(s=>up(s.etbNtb)==='NTB').length);
+   set('icCppCount',cppRows.length);set('icCppAmount',sumv(cppRows));
+   set('icLiCount',liRows.length);set('icLiAmount',sumv(liRows));
+   const r=calc();
+   set('icEtbSum',r.etbIncentive.toFixed(2));set('icNtbSum',r.ntbIncentive.toFixed(2));
+   const m=$('filterMonth').value,y=$('filterYear').value;
+   const period=(m?monthNames[Number(m)-1]:'All Months')+' '+(y||'All Years');
+   const untagged=list.filter(s=>!up(s.etbNtb)).length;
+   $('icDashSource').textContent='Fetched from Dashboard: '+period+' — '+list.length+' files'+(untagged?' ('+untagged+' without ETB/NTB)':'')+'. Updated '+new Date().toLocaleTimeString()+'.';
+ }
+ window.syncIncentiveFromDashboard=()=>{if($('icAutoDash').checked)fetchFromDashboard()};
+ $('icFetchDash').onclick=fetchFromDashboard;
+ $('icAutoDash').onchange=()=>{localStorage.setItem(AUTOKEY,$('icAutoDash').checked?'1':'0');if($('icAutoDash').checked)fetchFromDashboard();else $('icDashSource').textContent='Auto update is off. Click Fetch from Dashboard to refresh.'};
+ ids.forEach(id=>$(id).addEventListener('input',e=>{if(e.isTrusted&&fetched.includes(id)&&$('icAutoDash').checked){$('icAutoDash').checked=false;localStorage.setItem(AUTOKEY,'0');$('icDashSource').textContent='Auto update turned off because you edited a value. Click Fetch from Dashboard to refresh.'}calc()}));
+ $('toggleIncentive').onclick=()=>{
+   const panel=$('incentivePanel');
+   const willShow = getComputedStyle(panel).display === 'none';
+   panel.style.display = willShow ? 'block' : 'none';
+   $('toggleIncentive').textContent = willShow ? 'Hide Calculator' : 'Show Calculator';
+   $('toggleIncentive').setAttribute('aria-expanded', String(willShow));
+ };
+ calc();
+ window.syncIncentiveFromDashboard();
+})();
+
+populateYears();clear();render();
+window.renderSalesAfterCloud=(list)=>{sales=list;populateYears();render()};
+</script><script type="module">
+// Configure this Firebase web app with YOUR project's values before using cloud sync.
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, collection, doc, getDoc, setDoc, getDocs, writeBatch, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD8ErFXsRRZPpeAviecJKMysJNENc-_2fM",
+  authDomain: "daily-sales-ef406.firebaseapp.com",
+  projectId: "daily-sales-ef406",
+  storageBucket: "daily-sales-ef406.firebasestorage.app",
+  messagingSenderId: "444109297524",
+  appId: "1:444109297524:web:320e193a9915a37f807e21",
+  measurementId: "G-LTETE2P2M9"
+};
+
+const status = document.getElementById('cloudStatus'), userLabel = document.getElementById('cloudUser');
+const loginBtn=document.getElementById('googleLogin'), logoutBtn=document.getElementById('googleLogout'), syncBtn=document.getElementById('cloudSyncNow');
+let auth=null, db=null, currentUser=null, configured=false, syncBusy=false, driveAccessToken=null;
+configured = !Object.values(firebaseConfig).some(v => String(v).startsWith('PASTE_'));
+function setStatus(s){status.textContent=s;}
+if(!configured){loginBtn.disabled=true;loginBtn.title='Add Firebase project configuration first';setStatus('Setup required: add your Firebase project configuration in this file, enable Google sign-in and Firestore, then host on HTTPS. Local browser saving and JSON backup still work.');}
+else { try { const app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app);
+ loginBtn.onclick=async()=>{try{const provider=new GoogleAuthProvider();provider.addScope('https://www.googleapis.com/auth/drive.appdata');const result=await signInWithPopup(auth,provider);const credential=GoogleAuthProvider.credentialFromResult(result);driveAccessToken=credential?.accessToken||null;if(driveAccessToken)setStatus('Google sign-in successful. Google Drive backup and restore are ready.');}catch(e){setStatus('Google sign-in failed: '+e.message)}};
+ logoutBtn.onclick=async()=>{try{await signOut(auth)}catch(e){setStatus('Sign-out failed: '+e.message)}};
+ syncBtn.onclick=async()=>{if(currentUser)await syncCloud(true)};
+ const driveBackupBtn=document.getElementById('driveBackup'), driveRestoreBtn=document.getElementById('driveRestore');
+ driveBackupBtn.onclick=async()=>{if(!currentUser)return;if(!driveAccessToken){setStatus('Drive access is not available for this session. Sign out, then sign in again and approve Google Drive access.');return;}await backupToDrive();};
+ driveRestoreBtn.onclick=async()=>{if(!currentUser)return;if(!driveAccessToken){setStatus('Drive access is not available for this session. Sign out, then sign in again and approve Google Drive access.');return;}if(confirm('Restore sales from your Google Drive backup? This replaces the sales currently in this browser.'))await restoreFromDrive();};
+ onAuthStateChanged(auth,async user=>{currentUser=user;loginBtn.style.display=user?'none':'';logoutBtn.style.display=user?'':'none';syncBtn.style.display=user?'':'none';driveBackupBtn.style.display=user?'':'none';driveRestoreBtn.style.display=user?'':'none';userLabel.textContent=user?(user.email||'Google account'):'Not signed in';if(!user){driveAccessToken=null;setStatus('Signed out. This browser keeps its local copy. Sign in to load or sync your cloud records.');return;}await loadCloud();});
+ }catch(e){setStatus('Firebase initialization error: '+e.message)} }
+async function loadCloud(){if(!currentUser||!db)return;try{setStatus('Loading your cloud sales…');const snap=await getDocs(collection(db,'users',currentUser.uid,'sales'));const cloud=snap.docs.map(d=>d.data());if(cloud.length){const local=JSON.parse(localStorage.getItem('daily_sales_report_v1')||'[]');let merged=[...cloud];const seen=new Set(merged.map(x=>x.id));for(const r of local)if(!seen.has(r.id))merged.push(r);localStorage.setItem('daily_sales_report_v1',JSON.stringify(merged));if(window.replaceSalesFromCloud)window.replaceSalesFromCloud(merged);setStatus(`Cloud loaded: ${cloud.length} records. ${merged.length>cloud.length?'Local-only records were merged and will sync.':''}`);if(merged.length>cloud.length)await syncCloud(false);}else{const local=JSON.parse(localStorage.getItem('daily_sales_report_v1')||'[]');if(local.length){setStatus(`No cloud records found. Uploading ${local.length} existing local records…`);await syncCloud(false);}else setStatus('Google login successful. Cloud backup is ready; new sales will sync automatically.');}
+try{const secSnap=await getDoc(doc(db,'users',currentUser.uid,'meta','security'));if(secSnap.exists()&&window.applyCloudSecurityData){const d=secSnap.data();window.applyCloudSecurityData(d.cfg||null,d.logs||[]);}}catch(_){}
+}catch(e){setStatus('Cloud load failed: '+e.message+'. Check Firestore rules and project setup.');}}
+async function driveRequest(url, options={}){const response=await fetch(url,{...options,headers:{Authorization:'Bearer '+driveAccessToken,...(options.headers||{})}});if(!response.ok){let detail='';try{detail=(await response.json()).error?.message||''}catch{}throw Error('Google Drive request failed ('+response.status+') '+detail)}return response;}
+async function backupToDrive(){try{setStatus('Creating Google Drive backup…');const data=JSON.stringify({app:'Daily Sales Report',version:1,backupAt:new Date().toISOString(),sales:JSON.parse(localStorage.getItem('daily_sales_report_v1')||'[]')},null,2);const search=await driveRequest("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name)");const found=(await search.json()).files||[];const existing=found.find(f=>f.name==='Daily Sales Report Backup.json');const metadata={name:'Daily Sales Report Backup.json',mimeType:'application/json',...(existing?{}:{parents:['appDataFolder']})};const boundary='daily_sales_boundary_'+Date.now();const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+data+'\r\n--'+boundary+'--';const url=existing?'https://www.googleapis.com/upload/drive/v3/files/'+existing.id+'?uploadType=multipart&fields=id,name':'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name';const res=await driveRequest(url,{method:existing?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});const saved=await res.json();setStatus('Google Drive backup complete: '+(JSON.parse(data).sales.length)+' sales saved to your private app-data backup.');}catch(e){setStatus('Google Drive backup failed: '+e.message+'. Check that Google Drive API is enabled and sign-in included Drive permission.')}}
+async function restoreFromDrive(){try{setStatus('Searching Google Drive backup…');const res=await driveRequest("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name,modifiedTime)");const files=(await res.json()).files||[];const backup=files.find(f=>f.name==='Daily Sales Report Backup.json');if(!backup)throw Error('No Daily Sales Report Backup.json found in this Google account.');const content=await driveRequest('https://www.googleapis.com/drive/v3/files/'+backup.id+'?alt=media');const payload=await content.json();const list=Array.isArray(payload)?payload:payload.sales;if(!Array.isArray(list)||list.some(r=>!r||typeof r.id!=='string'))throw Error('Backup file format is invalid.');localStorage.setItem('daily_sales_report_v1',JSON.stringify(list));if(typeof window.replaceSalesFromCloud==='function')window.replaceSalesFromCloud(list);setStatus('Google Drive restore complete: '+list.length+' sales restored.');}catch(e){setStatus('Google Drive restore failed: '+e.message+'. Check that Google Drive API is enabled and sign-in included Drive permission.')}}
+async function syncCloud(manual){if(!currentUser||!db||syncBusy)return;syncBusy=true;try{const all=JSON.parse(localStorage.getItem('daily_sales_report_v1')||'[]');const col=collection(db,'users',currentUser.uid,'sales');const snap=await getDocs(col);const existing=new Set(snap.docs.map(d=>d.id));for(let i=0;i<all.length;i+=400){const batch=writeBatch(db);for(const r of all.slice(i,i+400)){const id=String(r.id||('record_'+i));batch.set(doc(db,'users',currentUser.uid,'sales',id),r);}await batch.commit();}for(const d of snap.docs)if(!all.some(r=>String(r.id)===d.id))await deleteDoc(d.ref);setStatus(`Cloud sync complete: ${all.length} sales backed up to ${currentUser.email||'your Google account'}.`);}catch(e){setStatus('Cloud sync failed: '+e.message+'. Check Firestore rules and project setup.');}finally{syncBusy=false;}}
+window.cloudSyncSales=async()=>{if(currentUser)await syncCloud(false)};
+window.cloudSyncSecurity=async(cfg,logs)=>{if(!currentUser||!db)return;try{await setDoc(doc(db,'users',currentUser.uid,'meta','security'),{cfg:cfg||null,logs:logs||[],updatedAt:new Date().toISOString()},{merge:true});}catch(_){}};
+window.replaceSalesFromCloud=(list)=>{try{localStorage.setItem('daily_sales_report_v1',JSON.stringify(list));if(typeof window.renderSalesAfterCloud==='function')window.renderSalesAfterCloud(list);else location.reload();}catch(e){setStatus('Could not load cloud data into this browser: '+e.message)}};
+</script>
+
+
+
+<script>
+(function(){
+  const intro=document.getElementById('bajajIntro');
+  if(!intro) return;
+  let soundPlayed=false;
+  function playSoftChime(){
+    if(soundPlayed) return;
+    soundPlayed=true;
+    try{
+      const AudioCtx=window.AudioContext||window.webkitAudioContext;
+      if(!AudioCtx) return;
+      const ctx=new AudioCtx();
+      const master=ctx.createGain();
+      master.gain.setValueAtTime(0.0001,ctx.currentTime);
+      master.gain.exponentialRampToValueAtTime(0.055,ctx.currentTime+0.08);
+      master.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+1.05);
+      master.connect(ctx.destination);
+      [523.25,659.25].forEach((hz,i)=>{
+        const osc=ctx.createOscillator();
+        const gain=ctx.createGain();
+        osc.type='sine'; osc.frequency.value=hz;
+        gain.gain.setValueAtTime(0.0001,ctx.currentTime+i*0.13);
+        gain.gain.exponentialRampToValueAtTime(0.45,ctx.currentTime+i*0.13+0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+i*0.13+0.55);
+        osc.connect(gain); gain.connect(master);
+        osc.start(ctx.currentTime+i*0.13); osc.stop(ctx.currentTime+i*0.13+0.58);
+      });
+      setTimeout(()=>ctx.close().catch(()=>{}),1400);
+    }catch(e){}
+  }
+  // Browsers may block sound until the first user gesture.
+  window.addEventListener('pointerdown',playSoftChime,{once:true,passive:true});
+  window.addEventListener('keydown',playSoftChime,{once:true});
+  const timer=setTimeout(()=>{intro.classList.add('leaving');intro.setAttribute('aria-hidden','true');document.body.classList.remove('intro-active');},2600);
+  intro.addEventListener('click',()=>{clearTimeout(timer);intro.classList.add('leaving');intro.setAttribute('aria-hidden','true');document.body.classList.remove('intro-active');});
+})();
+</script>
+<script>
+
+/* Automatic seasonal background selection (India): spring Mar-Apr, summer May-Jun,
+   monsoon Jul-Sep, autumn Oct-Nov, winter Dec-Feb. No sales data or app logic is changed. */
+(function(){
+  function applySeason(){
+    var month=new Date().getMonth()+1, season;
+    if(month>=3 && month<=4) season="spring";
+    else if(month>=5 && month<=6) season="summer";
+    else if(month>=7 && month<=9) season="monsoon";
+    else if(month>=10 && month<=11) season="autumn";
+    else season="winter";
+    document.body.setAttribute("data-season",season);
+    var layer=document.getElementById("seasonDecor");
+    if(layer) layer.setAttribute("data-season",season);
+  }
+  applySeason();
+  window.addEventListener("focus",applySeason);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)applySeason()});
+  window.setInterval(applySeason,24*60*60*1000);
+})();
+
+</script>
+
+<script>
+(function(){
+  const SEC_KEY = 'dsr_security_cfg_v1';
+  const LOG_KEY = 'dsr_open_logs_v1';
+  const SESSION_KEY = 'dsr_unlocked_session_v1';
+
+  let currentOtp = null;
+  let otpExpiry = 0;
+
+  const $id = id => document.getElementById(id);
+
+  function getCfg(){
+    try { return JSON.parse(localStorage.getItem(SEC_KEY) || 'null'); } catch(e){ return null; }
+  }
+  function saveCfg(cfg){
+    localStorage.setItem(SEC_KEY, JSON.stringify(cfg));
+    if(window.cloudSyncSecurity) window.cloudSyncSecurity(cfg, getLogs());
+  }
+  function getLogs(){
+    try {
+      const arr = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch(e){ return []; }
+  }
+  function saveLogs(logs){
+    localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+    if(window.cloudSyncSecurity) window.cloudSyncSecurity(getCfg(), logs);
+  }
+
+  async function sha256(text){
+    const enc = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest('SHA-256', enc);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  function showMsg(text, type){
+    const el = $id('gateFeedback');
+    el.textContent = text;
+    el.className = 'gate-msg ' + (type || 'info');
+  }
+  function clearMsg(){
+    const el = $id('gateFeedback');
+    el.textContent = '';
+    el.className = 'gate-msg';
+  }
+
+  function updateOpenCountersUI(){
+    const logs = getLogs();
+    const successLogs = logs.filter(l => l.status === 'Unlocked');
+    const count = successLogs.length;
+    const last = successLogs[successLogs.length - 1];
+
+    if($id('barOpenCount')) $id('barOpenCount').textContent = count;
+    if($id('btnLogCount')) $id('btnLogCount').textContent = count;
+    if($id('gateOpenCounterBadge')) $id('gateOpenCounterBadge').textContent = 'Total Opens: ' + count;
+    if($id('barLastOpen')){
+      $id('barLastOpen').textContent = last ? ('• Last opened: ' + last.time) : '';
+    }
+    const cfg = getCfg();
+    if($id('barUserEmail') && cfg) $id('barUserEmail').textContent = cfg.email;
+  }
+
+  function recordAccessEvent(method, email, status){
+    const logs = getLogs();
+    const successCount = logs.filter(l => l.status === 'Unlocked').length;
+    const openNumber = status === 'Unlocked' ? successCount + 1 : '—';
+    const now = new Date();
+    const timeStr = now.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) + ', ' +
+                    now.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    logs.push({
+      openNo: openNumber,
+      timestamp: now.toISOString(),
+      time: timeStr,
+      method: method,
+      email: email || '—',
+      status: status
+    });
+    saveLogs(logs);
+    updateOpenCountersUI();
+  }
+
+  function lockApp(){
+    sessionStorage.removeItem(SESSION_KEY);
+    document.body.classList.add('locked-state');
+    const gate = $id('securityGate');
+    gate.classList.remove('hidden');
+    clearMsg();
+    const cfg = getCfg();
+    if($id('gateResetView')) $id('gateResetView').style.display = 'none';
+    if(!cfg){
+      $id('gateSetupView').style.display = 'block';
+      $id('gateUnlockView').style.display = 'none';
+      $id('gateTitle').textContent = '🔒 Setup Security Protection';
+      $id('gateSubtitle').textContent = 'Configure Email OTP & Password protection before accessing the Sales Report.';
+    } else {
+      $id('gateSetupView').style.display = 'none';
+      $id('gateUnlockView').style.display = 'block';
+      $id('gateTitle').textContent = '🔒 Protected Sales Report';
+      $id('gateSubtitle').textContent = 'Verify via Password or Email OTP to open this report.';
+      $id('loginEmailDisplay').value = cfg.email;
+      $id('otpEmailInput').value = cfg.email;
+      $id('loginPassInput').value = '';
+      $id('otpCodeInput').value = '';
+      $id('otpVerifyBox').style.display = 'none';
+    }
+    updateOpenCountersUI();
+  }
+
+  function unlockApp(method, email){
+    sessionStorage.setItem(SESSION_KEY, '1');
+    document.body.classList.remove('locked-state');
+    $id('securityGate').classList.add('hidden');
+    clearMsg();
+    recordAccessEvent(method, email, 'Unlocked');
+  }
+
+  // Tab switching
+  $id('tabPassBtn').onclick = () => {
+    clearMsg();
+    $id('tabPassBtn').classList.add('active');
+    $id('tabOtpBtn').classList.remove('active');
+    $id('panelPass').style.display = 'block';
+    $id('panelOtp').style.display = 'none';
+  };
+  $id('tabOtpBtn').onclick = () => {
+    clearMsg();
+    $id('tabOtpBtn').classList.add('active');
+    $id('tabPassBtn').classList.remove('active');
+    $id('panelOtp').style.display = 'block';
+    $id('panelPass').style.display = 'none';
+  };
+  $id('linkForgotPass').onclick = e => {
+    e.preventDefault();
+    $id('tabOtpBtn').click();
+    showMsg('Click "Send 6-Digit OTP Code" below to verify your email and unlock the report.', 'info');
+  };
+
+  // Complete First-Time Setup or Update Security
+  $id('btnCompleteSetup').onclick = async () => {
+    const email = $id('setupEmail').value.trim();
+    const pass = $id('setupPass').value;
+    const confirmPass = $id('setupPassConfirm').value;
+    if(!email || !email.includes('@')){
+      showMsg('Please enter a valid email address.', 'err');
+      return;
+    }
+    if(pass.length < 4){
+      showMsg('Password must be at least 4 characters long.', 'err');
+      return;
+    }
+    if(pass !== confirmPass){
+      showMsg('Passwords do not match.', 'err');
+      return;
+    }
+    const passHash = await sha256(pass);
+    const cfg = {
+      email,
+      passHash,
+      ejsPublicKey: $id('ejsPublicKey').value.trim(),
+      ejsServiceId: $id('ejsServiceId').value.trim(),
+      ejsTemplateId: $id('ejsTemplateId').value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+    saveCfg(cfg);
+    unlockApp('Initial Setup + Password', email);
+  };
+
+  // Unlock with Password
+  async function handlePasswordUnlock(){
+    const cfg = getCfg();
+    if(!cfg) return;
+    const entered = $id('loginPassInput').value;
+    if(!entered){
+      showMsg('Please enter your Master Password.', 'err');
+      return;
+    }
+    const hash = await sha256(entered);
+    if(hash === cfg.passHash){
+      unlockApp('Master Password', cfg.email);
+    } else {
+      recordAccessEvent('Master Password', cfg.email, 'Failed Attempt');
+      showMsg('Incorrect password. Please try again or use Email OTP.', 'err');
+    }
+  }
+  $id('btnUnlockPass').onclick = handlePasswordUnlock;
+  $id('loginPassInput').addEventListener('keydown', e => { if(e.key === 'Enter') handlePasswordUnlock(); });
+
+  
+  // Open Reset Login View (from Lock Screen or Top Bar)
+  function openResetLoginView(){
+    const cfg = getCfg();
+    if(!cfg){
+      lockApp();
+      return;
+    }
+    sessionStorage.removeItem(SESSION_KEY);
+    document.body.classList.add('locked-state');
+    $id('securityGate').classList.remove('hidden');
+    $id('gateSetupView').style.display = 'none';
+    $id('gateUnlockView').style.display = 'none';
+    $id('gateResetView').style.display = 'block';
+    $id('resetOtpFields').style.display = 'none';
+    $id('resetCurrentEmail').value = cfg.email;
+    $id('resetNewEmail').value = cfg.email;
+    $id('resetNewPass').value = '';
+    $id('resetNewPassConfirm').value = '';
+    $id('resetOtpInput').value = '';
+    $id('gateTitle').textContent = '🔄 Reset Login Credentials';
+    $id('gateSubtitle').textContent = 'Verify via OTP or clear existing login setup to register a new email/password.';
+    clearMsg();
+  }
+
+  $id('linkResetLogin').onclick = e => {
+    e.preventDefault();
+    openResetLoginView();
+  };
+  if($id('btnResetLoginTop')){
+    $id('btnResetLoginTop').onclick = () => {
+      openResetLoginView();
+    };
+  }
+  $id('btnBackToUnlock').onclick = () => {
+    lockApp();
+  };
+
+  // Helper to send OTP (shared between Unlock OTP and Reset Login OTP)
+  async function dispatchOtpToEmail(cfg, btnEl, onSent){
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    currentOtp = code;
+    otpExpiry = Date.now() + 5 * 60 * 1000;
+    if(onSent) onSent();
+
+    if(cfg.ejsPublicKey && cfg.ejsServiceId && cfg.ejsTemplateId){
+      if(btnEl) btnEl.disabled = true;
+      showMsg('Sending 6-digit OTP to ' + cfg.email + '…', 'info');
+      try {
+        const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            service_id: cfg.ejsServiceId,
+            template_id: cfg.ejsTemplateId,
+            user_id: cfg.ejsPublicKey,
+            template_params: {
+              to_email: cfg.email,
+              otp_code: code,
+              app_name: 'Daily Sales Report'
+            }
+          })
+        });
+        if(!res.ok) throw new Error('EmailJS returned status ' + res.status);
+        showMsg('OTP sent to ' + cfg.email + '! Check your inbox (and spam folder). Valid for 5 minutes.', 'ok');
+      } catch(err){
+        showMsg('Email delivery failed (' + err.message + '). Temporary fallback OTP for ' + cfg.email + ': ' + code, 'err');
+      } finally {
+        if(btnEl) btnEl.disabled = false;
+      }
+    } else {
+      showMsg('Instant OTP generated for ' + cfg.email + ': ' + code + ' (Add free EmailJS keys in Security Settings to send OTPs to your real inbox.)', 'ok');
+    }
+  }
+
+  $id('btnSendResetOtp').onclick = async () => {
+    const cfg = getCfg();
+    if(!cfg) return;
+    await dispatchOtpToEmail(cfg, $id('btnSendResetOtp'), () => {
+      $id('resetOtpFields').style.display = 'block';
+      $id('resetOtpInput').value = '';
+      $id('resetOtpInput').focus();
+    });
+  };
+
+  $id('btnConfirmResetLogin').onclick = async () => {
+    const cfg = getCfg();
+    if(!cfg) return;
+    const enteredOtp = $id('resetOtpInput').value.trim();
+    if(!currentOtp || Date.now() > otpExpiry){
+      showMsg('OTP expired or not requested. Click "1. Send Verification OTP to Reset" first.', 'err');
+      return;
+    }
+    if(enteredOtp !== currentOtp){
+      recordAccessEvent('Reset Login OTP', cfg.email, 'Failed Reset OTP');
+      showMsg('Invalid 6-digit OTP. Please try again.', 'err');
+      return;
+    }
+    const newEmail = $id('resetNewEmail').value.trim();
+    const newPass = $id('resetNewPass').value;
+    const confirmPass = $id('resetNewPassConfirm').value;
+    if(!newEmail || !newEmail.includes('@')){
+      showMsg('Please enter a valid new email address.', 'err');
+      return;
+    }
+    if(newPass.length < 4){
+      showMsg('New password must be at least 4 characters long.', 'err');
+      return;
+    }
+    if(newPass !== confirmPass){
+      showMsg('New passwords do not match.', 'err');
+      return;
+    }
+    currentOtp = null;
+    const updatedCfg = {
+      ...cfg,
+      email: newEmail,
+      passHash: await sha256(newPass),
+      updatedAt: new Date().toISOString()
+    };
+    saveCfg(updatedCfg);
+    unlockApp('Login Reset + OTP', newEmail);
+  };
+
+  $id('btnHardResetLogin').onclick = () => {
+    const cfg = getCfg();
+    if(!confirm('Reset and clear your saved login credentials?\n\nYour sales data and open history will NOT be deleted, and you will be taken to the First-Time Setup screen to create a new Email & Password.')){
+      return;
+    }
+    recordAccessEvent('Login Credentials Cleared', cfg ? cfg.email : '—', 'Reset Login');
+    localStorage.removeItem(SEC_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
+    if(window.cloudSyncSecurity) window.cloudSyncSecurity(null, getLogs());
+    $id('setupEmail').value = '';
+    $id('setupPass').value = '';
+    $id('setupPassConfirm').value = '';
+    lockApp();
+    showMsg('Login credentials have been reset. Please set up your new Email & Password below.', 'info');
+  };
+
+  // Send 6-Digit Email OTP
+  $id('btnSendOtp').onclick = async () => {
+    const cfg = getCfg();
+    if(!cfg) return;
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    currentOtp = code;
+    otpExpiry = Date.now() + 5 * 60 * 1000; // 5 minutes
+    $id('otpVerifyBox').style.display = 'block';
+    $id('otpCodeInput').value = '';
+    $id('otpCodeInput').focus();
+
+    if(cfg.ejsPublicKey && cfg.ejsServiceId && cfg.ejsTemplateId){
+      $id('btnSendOtp').disabled = true;
+      showMsg('Sending 6-digit OTP to ' + cfg.email + '…', 'info');
+      try {
+        const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            service_id: cfg.ejsServiceId,
+            template_id: cfg.ejsTemplateId,
+            user_id: cfg.ejsPublicKey,
+            template_params: {
+              to_email: cfg.email,
+              otp_code: code,
+              app_name: 'Daily Sales Report'
+            }
+          })
+        });
+        if(!res.ok) throw new Error('EmailJS returned status ' + res.status);
+        showMsg('OTP sent to ' + cfg.email + '! Check your inbox (and spam folder). Valid for 5 minutes.', 'ok');
+      } catch(err){
+        showMsg('Email delivery failed (' + err.message + '). Temporary fallback OTP for ' + cfg.email + ': ' + code, 'err');
+      } finally {
+        $id('btnSendOtp').disabled = false;
+      }
+    } else {
+      // Offline / No-SMTP built-in verification fallback
+      showMsg('Instant OTP generated for ' + cfg.email + ': ' + code + ' (Tip: Add free EmailJS keys in Security Settings to send OTPs directly to your inbox.)', 'ok');
+    }
+  };
+
+  // Verify 6-Digit OTP
+  function handleOtpVerify(){
+    const cfg = getCfg();
+    if(!cfg) return;
+    const entered = $id('otpCodeInput').value.trim();
+    if(!currentOtp || Date.now() > otpExpiry){
+      showMsg('OTP has expired or was not requested. Click "Send 6-Digit OTP Code" again.', 'err');
+      return;
+    }
+    if(entered === currentOtp){
+      currentOtp = null;
+      unlockApp('Email OTP', cfg.email);
+    } else {
+      recordAccessEvent('Email OTP', cfg.email, 'Failed OTP');
+      showMsg('Invalid 6-digit OTP. Please check the code and try again.', 'err');
+    }
+  }
+  $id('btnVerifyOtp').onclick = handleOtpVerify;
+  $id('otpCodeInput').addEventListener('keydown', e => { if(e.key === 'Enter') handleOtpVerify(); });
+
+  // Top Bar Controls & Open Log Modal
+  $id('btnLockNow').onclick = () => {
+    lockApp();
+  };
+
+  function renderAccessLogModal(){
+    const logs = getLogs().slice().reverse();
+    const successCount = logs.filter(l => l.status === 'Unlocked').length;
+    const failedCount = logs.filter(l => l.status !== 'Unlocked').length;
+    $id('logSummaryText').innerHTML =
+      'Total Successful Opens: <strong>' + successCount + '</strong>' +
+      (failedCount ? ' &nbsp;|&nbsp; Failed Attempts: <strong style="color:#b91c1c">' + failedCount + '</strong>' : '');
+    const tbody = $id('accessLogBody');
+    tbody.replaceChildren();
+    if(!logs.length){
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 5;
+      td.textContent = 'No open events recorded yet.';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+    for(const item of logs){
+      const tr = document.createElement('tr');
+      const isOk = item.status === 'Unlocked';
+      tr.innerHTML =
+        '<td><strong>' + (isOk ? '#' + item.openNo : '—') + '</strong></td>' +
+        '<td>' + item.time + '</td>' +
+        '<td>' + item.method + '</td>' +
+        '<td>' + item.email + '</td>' +
+        '<td style="font-weight:600;color:' + (isOk ? '#15803d' : '#b91c1c') + '">' + item.status + '</td>';
+      tbody.appendChild(tr);
+    }
+  }
+
+  $id('btnViewOpenLog').onclick = () => {
+    renderAccessLogModal();
+    $id('accessLogModal').classList.add('open');
+  };
+  $id('closeLogModal').onclick = () => {
+    $id('accessLogModal').classList.remove('open');
+  };
+  $id('btnChangeSecSettings').onclick = () => {
+    $id('accessLogModal').classList.remove('open');
+    const cfg = getCfg() || {};
+    $id('setupEmail').value = cfg.email || '';
+    $id('setupPass').value = '';
+    $id('setupPassConfirm').value = '';
+    $id('ejsPublicKey').value = cfg.ejsPublicKey || '';
+    $id('ejsServiceId').value = cfg.ejsServiceId || '';
+    $id('ejsTemplateId').value = cfg.ejsTemplateId || '';
+    document.body.classList.add('locked-state');
+    $id('securityGate').classList.remove('hidden');
+    $id('gateSetupView').style.display = 'block';
+    $id('gateUnlockView').style.display = 'none';
+    $id('gateTitle').textContent = '⚙️ Update Security & Email OTP Settings';
+    $id('gateSubtitle').textContent = 'Update your authorized email, password, or EmailJS delivery keys.';
+    clearMsg();
+  };
+  $id('btnExportLogs').onclick = () => {
+    const logs = getLogs();
+    const csv = ['Open #,Date & Time,Method,Email,Status',
+      ...logs.map(l => [l.openNo, '"' + l.time + '"', '"' + l.method + '"', '"' + l.email + '"', l.status].join(','))
+    ].join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sales-report-open-history.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  $id('btnClearLogs').onclick = () => {
+    if(confirm('Reset the open counter and clear all open history logs?')){
+      saveLogs([]);
+      updateOpenCountersUI();
+      renderAccessLogModal();
+    }
+  };
+
+  // Expose helper for Firebase cloud sync if user signs in with Google
+  window.applyCloudSecurityData = (cloudCfg, cloudLogs) => {
+    if(cloudCfg && !getCfg()){
+      localStorage.setItem(SEC_KEY, JSON.stringify(cloudCfg));
+    }
+    if(Array.isArray(cloudLogs) && cloudLogs.length){
+      const localLogs = getLogs();
+      const seen = new Set(localLogs.map(x => x.timestamp + '|' + x.status));
+      const merged = [...localLogs];
+      for(const item of cloudLogs){
+        if(!seen.has(item.timestamp + '|' + item.status)) merged.push(item);
+      }
+      merged.sort((a,b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+      let count = 0;
+      for(const m of merged){
+        if(m.status === 'Unlocked'){ count++; m.openNo = count; }
+      }
+      localStorage.setItem(LOG_KEY, JSON.stringify(merged));
+      updateOpenCountersUI();
+    }
+  };
+
+  // Initialize on page load: always require unlock on a fresh tab/window open
+  if(sessionStorage.getItem(SESSION_KEY) === '1' && getCfg()){
+    document.body.classList.remove('locked-state');
+    $id('securityGate').classList.add('hidden');
+    updateOpenCountersUI();
+  } else {
+    lockApp();
+  }
+})();
+</script>
+
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script></body></html>
