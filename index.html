@@ -264,16 +264,19 @@ body.locked-state main, body.locked-state #seasonDecor {
 }
 
 td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}.colFilterRow .colFilter{width:100%;min-width:110px;margin:0;padding:6px;font-weight:400}@media print{.colFilterRow{display:none}}
-/* Separate app screens: navigation-only UI change; existing data and logic are untouched. */
-#appNavigation{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px;padding:10px;background:#e2e8f0;border-radius:12px;position:sticky;top:8px;z-index:20}
-#appNavigation button{margin:0;background:#fff;color:#1e3a8a;border:1px solid #cbd5e1;font-weight:600}
-#appNavigation button.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+/* Seven-screen bottom navigation. Only navigation presentation is changed. */
+body{padding-bottom:92px}
+#appNavigation{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0;padding:8px 6px calc(8px + env(safe-area-inset-bottom));width:100%;box-sizing:border-box;background:#fff;border-top:1px solid #cbd5e1;border-radius:0;box-shadow:0 -4px 18px rgba(15,23,42,.12)}
+#appNavigation button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:58px;margin:0;padding:6px 2px;background:transparent;color:#475569;border:1px solid transparent;border-radius:10px;font-weight:600;font-size:9px;line-height:1.15;text-align:center;white-space:normal}
+#appNavigation button.active{background:#eaf1ff;color:#1d4ed8;border-color:#bfdbfe}
+#appNavigation .nav-icon{display:block;font-size:20px;line-height:1.1}
+#appNavigation .nav-label{display:block;overflow-wrap:anywhere}
 .app-screen[hidden],#homeScreen[hidden]{display:none!important}
 #homeScreen{background:#fff;padding:20px;border-radius:12px;margin:16px 0}
 .home-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}
 .home-action{background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:16px;text-align:left;color:#1e293b;margin:0;min-height:88px}
 .home-action strong{display:block;color:#1d4ed8;font-size:16px;margin-bottom:5px}
-@media(max-width:650px){#appNavigation{position:sticky;top:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:6px}#appNavigation button{font-size:12px;padding:9px 5px}}
+@media(min-width:650px){#appNavigation{padding-left:12px;padding-right:12px}#appNavigation button{font-size:11px}#appNavigation .nav-icon{font-size:22px}}
 @media print{#appNavigation,#homeScreen{display:none!important}.app-screen[hidden]{display:block!important}}
 </style></head><body class="intro-active locked-state">
 <div id="seasonDecor" aria-hidden="true"></div>
@@ -458,13 +461,13 @@ td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}.colFilterRow .c
 </div>
 <h1>Daily Sales Report</h1>
 <nav id="appNavigation" aria-label="Main app navigation">
-<button type="button" data-screen-target="homeScreen" class="active">Home</button>
-<button type="button" data-screen-target="cloudAccount">Google Backup</button>
-<button type="button" data-screen-target="incentiveSection">Incentive Calculator</button>
-<button type="button" data-screen-target="dashboard">Dashboard</button>
-<button type="button" data-screen-target="importScreen">Import DO PDF</button>
-<button type="button" data-screen-target="saleFormScreen">Add Sale</button>
-<button type="button" data-screen-target="salesListScreen">Sales Details</button>
+<button type="button" data-screen-target="homeScreen" class="active" aria-label="Home"><span class="nav-icon" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+<button type="button" data-screen-target="cloudAccount" aria-label="Google Backup"><span class="nav-icon" aria-hidden="true">☁️</span><span class="nav-label">Backup</span></button>
+<button type="button" data-screen-target="incentiveSection" aria-label="Incentive Calculator"><span class="nav-icon" aria-hidden="true">🧮</span><span class="nav-label">Incentive</span></button>
+<button type="button" data-screen-target="dashboard" aria-label="Dashboard"><span class="nav-icon" aria-hidden="true">📊</span><span class="nav-label">Dashboard</span></button>
+<button type="button" data-screen-target="importScreen" aria-label="Import DO PDF"><span class="nav-icon" aria-hidden="true">📄</span><span class="nav-label">Import PDF</span></button>
+<button type="button" data-screen-target="saleFormScreen" aria-label="Add Sale"><span class="nav-icon" aria-hidden="true">➕</span><span class="nav-label">Add Sale</span></button>
+<button type="button" data-screen-target="salesListScreen" aria-label="Sales Details"><span class="nav-icon" aria-hidden="true">📋</span><span class="nav-label">Sales</span></button>
 </nav>
 <section id="homeScreen">
 <h2>Daily Sales Report — Home</h2>
