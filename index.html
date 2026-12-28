@@ -676,9 +676,10 @@ window.renderSalesAfterCloud=(list)=>{sales=list;populateYears();render()};
     if(status) status.textContent='Google sign-in startup error: '+msg;
   });
   setTimeout(function(){
-    if(!window.__dailySalesFirebaseReady && status && status.textContent.indexOf('Button tapped')===-1)
-      status.textContent='Google sign-in module has not finished loading. Check internet access and Firebase module loading.';
-  },7000);
+    if(!status)return;
+    if(!window.__dailySalesFirebaseReady) status.textContent='DIAGNOSTIC: Firebase sign-in module did not initialize on this phone. The Google login handler is not loaded.';
+    else status.textContent='DIAGNOSTIC: Firebase module initialized. Tap Sign in with Google now.';
+  },8000);
 })();
 </script>
 <script type="module">
