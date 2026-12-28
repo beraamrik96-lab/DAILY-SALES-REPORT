@@ -682,6 +682,37 @@ window.renderSalesAfterCloud=(list)=>{sales=list;populateYears();render()};
   },8000);
 })();
 </script>
+<script>
+(function(){
+ var btn=document.getElementById('googleLogin'), status=document.getElementById('cloudStatus');
+ if(!btn||!status)return;
+ btn.addEventListener('click',async function(ev){
+  if(window.__dailySalesFirebaseReady)return;
+  ev.preventDefault();ev.stopImmediatePropagation();
+  btn.disabled=true;status.textContent='Testing Firebase connection on Android…';
+  try{
+   var appMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+   var authMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+   await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+   var cfg={apiKey:'AIzaSyD8ErFXsRRZPpeAviecJKMysJNENc-_2fM',authDomain:'daily-sales-ef406.firebaseapp.com',projectId:'daily-sales-ef406',storageBucket:'daily-sales-ef406.firebasestorage.app',messagingSenderId:'444109297524',appId:'1:444109297524:web:320e193a9915a37f807e21',measurementId:'G-LTETE2P2M9'};
+   var app=appMod.getApps().length?appMod.getApp():appMod.initializeApp(cfg);
+   var auth=authMod.getAuth(app);
+   try{await authMod.setPersistence(auth,authMod.browserLocalPersistence);}catch(_){}
+   var result=await authMod.getRedirectResult(auth);
+   if(result&&result.user){status.textContent='Google sign-in completed. Reloading app…';location.reload();return;}
+   var provider=new authMod.GoogleAuthProvider();
+   provider.addScope('https://www.googleapis.com/auth/drive.appdata');
+   provider.addScope('https://www.googleapis.com/auth/drive.file');
+   provider.setCustomParameters({prompt:'select_account'});
+   status.textContent='Firebase loaded. Opening Google sign-in…';
+   await authMod.signInWithRedirect(auth,provider);
+  }catch(e){
+   status.textContent='Android sign-in diagnostic: '+(e.code||e.name||'ERROR')+' — '+(e.message||String(e));
+   btn.disabled=false;
+  }
+ },true);
+})();
+</script>
 <script type="module">
 // Configure this Firebase web app with YOUR project's values before using cloud sync.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
