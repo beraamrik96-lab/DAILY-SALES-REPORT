@@ -686,6 +686,7 @@ configured = !Object.values(firebaseConfig).some(v => String(v).startsWith('PAST
 function setStatus(s){status.textContent=s;}
 if(!configured){loginBtn.disabled=true;loginBtn.title='Add Firebase project configuration first';setStatus('Setup required: add your Firebase project configuration in this file, enable Google sign-in and Firestore, then host on HTTPS. Local browser saving and JSON backup still work.');}
 else { try { const app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app); setPersistence(auth,browserLocalPersistence).catch(e=>{setStatus('Browser sign-in persistence warning: '+(e.code||'error')+' — '+(e.message||e));});
+ window.__dailySalesFirebaseReady=true;
  loginBtn.onclick=async()=>{loginBtn.disabled=true;setStatus('Connecting to Google…');try{const provider=new GoogleAuthProvider();provider.addScope('https://www.googleapis.com/auth/drive.appdata');provider.addScope('https://www.googleapis.com/auth/drive.file');provider.setCustomParameters({prompt:'select_account'});try{const result=await signInWithPopup(auth,provider);const credential=GoogleAuthProvider.credentialFromResult(result);driveAccessToken=credential?.accessToken||null;setStatus(driveAccessToken?'Google sign-in successful. Google Drive backup and restore are ready.':'Google sign-in successful, but Drive permission was not returned.');}catch(popupError){if(['auth/popup-blocked','auth/cancelled-popup-request','auth/operation-not-supported-in-this-environment'].includes(popupError.code)){setStatus('Opening Google sign-in page…');await signInWithRedirect(auth,provider);return;}throw popupError;}}catch(e){setStatus('Google sign-in failed ('+(e.code||'error')+'): '+(e.message||e));loginBtn.disabled=false;}};
  logoutBtn.onclick=async()=>{try{await signOut(auth)}catch(e){setStatus('Sign-out failed: '+e.message)}};
  getRedirectResult(auth).then(result=>{if(result){const credential=GoogleAuthProvider.credentialFromResult(result);driveAccessToken=credential?.accessToken||null;setStatus(driveAccessToken?'Google sign-in successful. Google Drive backup and restore are ready.':'Google sign-in completed. Drive access was not returned; sign in again and approve Drive access.');}}).catch(e=>setStatus('Google sign-in failed ('+(e.code||'error')+'): '+(e.message||e)));
@@ -1326,4 +1327,7 @@ window.replaceSalesFromCloud=(list)=>{try{localStorage.setItem('daily_sales_repo
  window.showDailySalesScreen=showScreen;
  showScreen('dashboard');
 })();
+</script><script>
+// Android diagnostic: show whether the Firebase module attached the Google login handler.
+(function(){var b=document.getElementById('googleLogin'),s=document.getElementById('cloudStatus');if(!b||!s)return;b.addEventListener('click',function(){if(!window.__dailySalesFirebaseReady){s.textContent='Google sign-in code did not load in this browser. Please refresh the app; if it continues, the Firebase module is failing to load.';}else if(!b.onclick){s.textContent='Google sign-in handler is unavailable. Please refresh the app.';}},true);})();
 </script></body></html>
