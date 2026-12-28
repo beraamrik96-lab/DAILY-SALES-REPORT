@@ -668,7 +668,7 @@ window.renderSalesAfterCloud=(list)=>{sales=list;populateYears();render()};
   var status=document.getElementById('cloudStatus');
   window.addEventListener('error',function(e){
     var msg=(e.message||'Script/module loading error');
-    if(e.filename) msg+=' ('+e.filename.split('/').pop()+')';
+    if(e.filename) msg+=' ('+e.filename.split('/').pop()+':'+(e.lineno||'?')+':'+(e.colno||'?')+')';
     if(status) status.textContent='Google sign-in script error: '+msg;
   },true);
   window.addEventListener('unhandledrejection',function(e){
