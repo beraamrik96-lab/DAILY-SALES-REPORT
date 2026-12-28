@@ -663,7 +663,25 @@ $('restore').onchange=async()=>{try{const a=JSON.parse(await $('restore').files[
 
 populateYears();clear();render();
 window.renderSalesAfterCloud=(list)=>{sales=list;populateYears();render()};
-</script><script type="module">
+</script><script>
+(function(){
+  var status=document.getElementById('cloudStatus');
+  window.addEventListener('error',function(e){
+    var msg=(e.message||'Script/module loading error');
+    if(e.filename) msg+=' ('+e.filename.split('/').pop()+')';
+    if(status) status.textContent='Google sign-in script error: '+msg;
+  },true);
+  window.addEventListener('unhandledrejection',function(e){
+    var r=e.reason, msg=(r&&(r.message||r.code))||String(r||'Unknown promise error');
+    if(status) status.textContent='Google sign-in startup error: '+msg;
+  });
+  setTimeout(function(){
+    if(!window.__dailySalesFirebaseReady && status && status.textContent.indexOf('Button tapped')===-1)
+      status.textContent='Google sign-in module has not finished loading. Check internet access and Firebase module loading.';
+  },7000);
+})();
+</script>
+<script type="module">
 // Configure this Firebase web app with YOUR project's values before using cloud sync.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, setPersistence, browserLocalPersistence, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
