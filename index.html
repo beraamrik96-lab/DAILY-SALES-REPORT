@@ -1347,6 +1347,34 @@ window.replaceSalesFromCloud=(list)=>{try{localStorage.setItem('daily_sales_repo
  showScreen('dashboard');
 })();
 </script><script>
+// Fallback for browsers where the main Firebase module fails before attaching its click handler.
+(function(){
+ var b=document.getElementById('googleLogin'), status=document.getElementById('cloudStatus');
+ if(!b||!status)return;
+ var fallbackBusy=false;
+ b.addEventListener('click',async function(ev){
+  if(window.__dailySalesFirebaseReady)return;
+  ev.preventDefault();ev.stopImmediatePropagation();
+  if(fallbackBusy)return;
+  fallbackBusy=true;b.disabled=true;status.textContent='Loading Google sign-in directly…';
+  try{
+   var appMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+   var authMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+   var cfg={apiKey:'AIzaSyD8ErFXsRRZPpeAviecJKMysJNENc-_2fM',authDomain:'daily-sales-ef406.firebaseapp.com',projectId:'daily-sales-ef406',storageBucket:'daily-sales-ef406.firebasestorage.app',messagingSenderId:'444109297524',appId:'1:444109297524:web:320e193a9915a37f807e21',measurementId:'G-LTETE2P2M9'};
+   var app=appMod.getApps().length?appMod.getApp():appMod.initializeApp(cfg);
+   var auth=authMod.getAuth(app);
+   try{await authMod.setPersistence(auth,authMod.browserLocalPersistence);}catch(_){}
+   var provider=new authMod.GoogleAuthProvider();
+   provider.addScope('https://www.googleapis.com/auth/drive.appdata');
+   provider.addScope('https://www.googleapis.com/auth/drive.file');
+   provider.setCustomParameters({prompt:'select_account'});
+   status.textContent='Opening Google sign-in…';
+   if(/Android/i.test(navigator.userAgent||'')){await authMod.signInWithRedirect(auth,provider);}
+   else{await authMod.signInWithPopup(auth,provider);status.textContent='Google sign-in completed. Reload the app to reconnect its backup features.';b.disabled=false;fallbackBusy=false;}
+  }catch(e){status.textContent='Google sign-in fallback error: '+(e.code||'')+' '+(e.message||String(e));b.disabled=false;fallbackBusy=false;}
+ },true);
+})();
+</script><script>
 // Android diagnostic: show whether the Firebase module attached the Google login handler.
 (function(){var b=document.getElementById('googleLogin'),s=document.getElementById('cloudStatus');if(!b||!s)return;b.addEventListener('click',function(){if(!window.__dailySalesFirebaseReady){s.textContent='Google sign-in code did not load in this browser. Please refresh the app; if it continues, the Firebase module is failing to load.';}else if(!b.onclick){s.textContent='Google sign-in handler is unavailable. Please refresh the app.';}},true);})();
 </script></body></html>
